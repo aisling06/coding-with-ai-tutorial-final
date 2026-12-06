@@ -1,10 +1,10 @@
 {
-  "name": "style-finder",
+  "name": "pinecone-cottage",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "generate": "node scripts/generate.mjs",
-    "test": "node --test"
+    "start": "python3 -m http.server 8000",
+    "test": "node --test tests/*.test.js"
   }
 }

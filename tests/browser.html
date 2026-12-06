@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tests · Pinecone Cottage</title>
+  <!-- Runs the same tests as `npm test`, for computers without Node.
+       The import map swaps Node's test modules for the tiny versions in tests/shim/. -->
+  <script type="importmap">
+    { "imports": { "node:test": "./shim/test.js", "node:assert/strict": "./shim/assert.js" } }
+  </script>
+  <style>
+    body { font: 15px/1.6 system-ui, sans-serif; margin: 24px; background: #fbf6ec; color: #3a2e26; }
+    h1 { font-size: 20px; }
+    .pass { color: #2f5240; } .fail { color: #b8322f; font-weight: 700; }
+    pre { white-space: pre-wrap; background: #f1e6cf; padding: 8px; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <h1>Pinecone Cottage tests</h1>
+  <p id="summary">Running…</p>
+  <ol id="results"></ol>
+  <script type="module">
+    import { run } from './shim/test.js';
+    const files = ['calendar', 'house', 'catalog', 'local-store'];
+    for (const f of files) await import(`./${f}.test.js`);
+    const results = await run();
+    const failed = results.filter((r) => !r.ok);
+    document.getElementById('summary').innerHTML =
+      `<b class="${failed.length ? 'fail' : 'pass'}">${results.length - failed.length} / ${results.length} passed</b>`;
+    document.getElementById('results').innerHTML = results.map((r) =>
+      `<li class="${r.ok ? 'pass' : 'fail'}">${r.ok ? '✓' : '✗'} ${r.name}${r.ok ? '' : `<pre>${r.error}</pre>`}</li>`).join('');
+  </script>
+</body>
+</html>

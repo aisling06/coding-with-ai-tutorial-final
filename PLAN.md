@@ -1,18 +1,13 @@
-# Plan (small, checkable steps)
+# Plan
 
-1. **Repo setup:** empty GitHub repo, PROJECT.md, CLAUDE.md with learning goals. ✅ check: pushed.
-2. **Hello extension:** Manifest V3 popup that loads in Chrome and shows a form
-   (person, season, category, color). ✅ check: loads via "Load unpacked".
-3. **Outfit generator (script first):** a small JS function that calls Claude and returns
-   JSON `{outfits: [{title, items: [{type, search_phrase, why}]}]}`.
-   ✅ check: running it for "Carrie Bradshaw, summer" prints valid JSON.
-4. **First tests:** test JSON parsing/validation and the Google Shopping link builder.
-   ✅ check: tests pass.
-5. **Connect popup to generator:** submit form, show 1 outfit as a list of links.
-   ✅ check: clicking an item opens Google Shopping. ← *smallest runnable version*
-6. **More outfits:** 3 outfits per search + "Load more outfits" button.
-   ✅ check: outfits have different themes, no duplicates.
-7. **Product images:** for an opened outfit, fetch thumbnails/prices (SerpApi).
-   ✅ check: images show; free-tier usage stays low.
-8. **Polish:** aesthetic English UI, loading state, error messages.
-   ✅ check: a friend can use it without help.
+1. ✅ **Reset the repo:** removed Character Closet and Style Finder; new README, CLAUDE.md, PLAN.md.
+2. ✅ **Logic + tests:** `src/calendar.js` (countdown, unlock), `src/house.js` (slots, validation),
+   `src/store/local.js` (local backend). ✅ check: 26 tests pass in `tests/browser.html`.
+3. ✅ **Art:** 20 gifts, 9 cover patterns (line and color), roof, gnome, cat, Santa in `src/art.js`.
+4. ✅ **App:** build a house → share → friend's 3-step flow (cover → gift → letter + photo) →
+   Christmas opening → finale ticket. Themes, journal, demo panel.
+5. **Go online:** create a Supabase project, run `supabase/schema.sql`, fill in `src/config.js`.
+   ✅ check: a house made on the laptop opens on your phone, and a gift sent from the phone shows up.
+6. **Deploy:** put the site on Vercel or Netlify. ✅ check: a friend can open the link.
+7. **Polish ideas:** a share image for the house (like a poster), sounds when a door opens, more
+   gifts and patterns, a "remind me on Christmas" calendar file, letting the owner write back.
