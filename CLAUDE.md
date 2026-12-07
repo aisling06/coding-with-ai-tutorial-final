@@ -30,8 +30,11 @@ The repo used to hold Character Closet and Style Finder; both were removed (Dec 
 ## Design rules
 - All UI text is English (the owner talks to Claude in Chinese, but the app's users read English).
 - Look: cozy, felt and paper, deep pine green with cream, berry red and mustard. Dashed "stitch" lines.
-- All art is our own SVG in `src/art.js`. Don't copy another app's illustrations, names or layout.
-- New gift, pattern or house style: add it to `src/catalog.js` AND draw it in `src/art.js`
+- All art is our own SVG in `src/art.js` and `src/cards.js`. Don't copy another app's illustrations, names or layout.
+- Door covers are little illustrated cards (cream paper, frame in the cover color, a painted scene).
+  Watercolor = ricrac frame + `#pc-wc` filter; Ink & wash = dotted double frame + `#pc-ink` filter
+  (filters live in index.html). Keep scenes detailed and storybook-like, not single-object icons.
+- New gift, card scene or house style: add it to `src/catalog.js` AND draw it (`src/art.js` or `src/cards.js`)
   (`tests/catalog.test.js` fails if a picture is missing). Keep the gift count a multiple of 4.
 - House styles only change the roof (`roofArt(shape)`, shared viewBox) and the wall look (`.shape-<id>` in
   styles.css: `--face` wall color, `--gnome-x/-y` where the gnome sits). The 25-slot grid is the same for all.
@@ -49,5 +52,6 @@ The repo used to hold Character Closet and Style Finder; both were removed (Dec 
 ## localStorage keys
 - `pinecone:db`: local-mode database `{ houses, gifts }`. If its shape changes, old local houses may break; mention it.
   Houses saved before styles existed have no `shape` and show as cottages.
+  Covers saved with the old pattern/color ids (holly, star, cream, mustard…) show as the wreath card in Berry.
 - `pinecone:keys`: `{ houseId: ownerToken }`.
 - `pinecone:demoDate`: the demo panel's pretend date (local mode only).

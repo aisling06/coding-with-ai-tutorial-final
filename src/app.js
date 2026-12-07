@@ -5,7 +5,8 @@ import {
 } from './catalog.js';
 import { countdown, waitText, isUnlocked, formatShortDate, formatLongDate, SLOT_COUNT } from './calendar.js';
 import { PAGES, freeSlots, validateGift, signature, summarize, possessive, MAX_LETTER, MAX_NAME } from './house.js';
-import { giftArt, motifArt, roofArt, gnomeArt, catArt, santaArt, envelopeArt } from './art.js';
+import { giftArt, roofArt, gnomeArt, catArt, santaArt, envelopeArt } from './art.js';
+import { coverCard } from './cards.js';
 import { store, ownerToken, saveOwnerToken, myHouseIds, forgetOwnerToken } from './store/index.js';
 import { now, demoDate, pretendItIs, setDemoDate } from './clock.js';
 import { compressPhoto } from './photo.js';
@@ -195,11 +196,9 @@ function slotHTML(slot) {
   const color = findById(COVER_COLORS, c.coverColor) ?? COVER_COLORS[0];
   const ready = isOwner() && unlocked();
   return `
-    <button class="slot covered${wide}${ready ? ' ready' : ''}" data-action="slot" data-slot="${slot}"
-      style="--cover:${color.fill};--line:${color.line}" aria-label="Door ${slot}, a gift is waiting">
+    <button class="slot covered${wide}${ready ? ' ready' : ''}" data-action="slot" data-slot="${slot}" aria-label="Door ${slot}, a gift is waiting">
+      ${coverCard({ motif: c.coverMotif, style: c.coverStyle, color }, slot)}
       <span class="door"></span>
-      <span class="motif">${motifArt(c.coverMotif, c.coverStyle, color.line)}</span>
-      <span class="num small">${slot}</span>
       ${ready ? '<span class="ribbon">Open</span>' : ''}
     </button>`;
 }
@@ -311,11 +310,8 @@ function renderFlow() {
     const options = MOTIFS.flatMap((m) => COVER_STYLES.map((s) => ({ motif: m.id, style: s.id, name: m.name })))
       .filter((o) => f.filter === 'all' || o.style === f.filter);
     openSheet(`
-      ${flowHeader('Choose a cover for this door')}
-      <div class="cover-preview" style="--cover:${color.fill};--line:${color.line}">
-        <span class="big-num">${f.slot}</span>
-        ${motifArt(f.coverMotif, f.coverStyle, color.line)}
-      </div>
+      ${flowHeader('Choose a card for this door')}
+      <div class="cover-preview">${coverCard({ motif: f.coverMotif, style: f.coverStyle, color }, f.slot)}</div>
       <p class="caption">${esc(findById(MOTIFS, f.coverMotif).name)} · ${esc(findById(COVER_STYLES, f.coverStyle).name)}</p>
       <div class="colors">
         ${COVER_COLORS.map((c) => `<button class="color-dot ${c.id === f.coverColor ? 'on' : ''}" style="background:${c.fill}" data-action="cover-color" data-id="${c.id}" aria-label="${c.name}"></button>`).join('')}
@@ -325,9 +321,9 @@ function renderFlow() {
       </div>
       <div class="cover-grid">
         ${options.map((o) => `
-          <button class="cover-opt ${o.motif === f.coverMotif && o.style === f.coverStyle ? 'on' : ''}" style="--cover:${color.fill};--line:${color.line}"
+          <button class="cover-opt ${o.motif === f.coverMotif && o.style === f.coverStyle ? 'on' : ''}"
             data-action="cover-pick" data-motif="${o.motif}" data-style="${o.style}" aria-label="${o.name}">
-            ${motifArt(o.motif, o.style, color.line)}
+            ${coverCard({ motif: o.motif, style: o.style, color })}
           </button>`).join('')}
       </div>
       <div class="flow-nav">
@@ -374,7 +370,7 @@ function renderFlow() {
       <div class="done">
         <div class="done-envelope">${envelopeArt()}</div>
         <h2>Your gift is hidden!</h2>
-        <p>It's behind door ${f.slot}, under the ${esc(findById(MOTIFS, f.coverMotif).name.toLowerCase())} cover.<br>${owner} can open it on Christmas Day.</p>
+        <p>It's behind door ${f.slot}, under the ${esc(findById(MOTIFS, f.coverMotif).name)} card.<br>${owner} can open it on Christmas Day.</p>
         <div class="flow-nav">
           <button class="btn ghost" data-action="close-sheet">Back to the house</button>
           <a class="btn primary" href="#/">Build my own house</a>

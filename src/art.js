@@ -178,65 +178,7 @@ export function giftArt(id) {
 
 export const GIFT_IDS = Object.keys(GIFT_ART);
 
-// ---------- cover patterns ----------
-// `style` is 'line' (outline only, in the cover's line color) or 'color' (filled illustration).
-function paint(style, line) {
-  if (style === 'line') return (_) => `fill="none" stroke="${line}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"`;
-  return (fill) => `fill="${fill}" stroke="${line}" stroke-width="1.4" stroke-linejoin="round"`;
-}
-
-const MOTIF_ART = {
-  holly: (p) => `
-    <path d="M32 36C26 27 18 27 11 31c4 2 4 6 2 10 7 1 15-1 19-5z" ${p(G)}/>
-    <path d="M32 36c6-9 14-9 21-5-4 2-4 6-2 10-7 1-15-1-19-5z" ${p(GL)}/>
-    <circle cx="28" cy="32" r="4.2" ${p(R)}/><circle cx="36" cy="32" r="4.2" ${p(R)}/><circle cx="32" cy="26.5" r="4.2" ${p(R)}/>`,
-  star: (p) => `
-    <path d="M32 11l6.2 12.6 13.9 2-10 9.8 2.4 13.8L32 42.7l-12.5 6.5 2.4-13.8-10-9.8 13.9-2z" ${p(Y)}/>
-    <circle cx="14" cy="14" r="1.6" ${p(Y)}/><circle cx="51" cy="50" r="1.6" ${p(Y)}/>`,
-  snowflake: (p, line) => `
-    <g stroke="${line}" stroke-width="2.4" stroke-linecap="round" fill="none">
-      <path d="M32 12v40M14.7 22l34.6 20M14.7 42l34.6-20"/>
-      <path d="M27 15l5 5 5-5M27 49l5-5 5 5M14 28l7-1-2-6M50 36l-7 1 2 6M14 36l7 1-2 6M50 28l-7-1 2-6"/>
-    </g><circle cx="32" cy="32" r="4" ${p('#ffffff')}/>`,
-  bow: (p) => `
-    <path d="M32 32c-6-10-20-14-20-4 0 9 13 8 20 4z" ${p(R)}/>
-    <path d="M32 32c6-10 20-14 20-4 0 9-13 8-20 4z" ${p(R)}/>
-    <path d="M30 34l-9 17 6-1 3 5 4-20zM34 34l9 17-6-1-3 5-4-20z" ${p(RD)}/>
-    <rect x="28" y="28" width="8" height="8" rx="3" ${p(RD)}/>`,
-  tree: (p) => `
-    <path d="M32 12l9 13h-5l9 12h-6l9 12H16l9-12h-6l9-12h-5z" ${p(G)}/>
-    <rect x="29" y="49" width="6" height="6" ${p('#8a5a3b')}/>
-    <circle cx="28" cy="30" r="1.8" ${p(R)}/><circle cx="37" cy="40" r="1.8" ${p(Y)}/><circle cx="26" cy="43" r="1.8" ${p(R)}/>`,
-  mitten: (p) => `
-    <path d="M22 44V24c0-8 4-13 10-13s9 5 9 11v6l4-3c3-2 6 1 4 4l-8 10v5z" ${p(R)}/>
-    <rect x="20" y="43" width="23" height="9" rx="3.5" ${p('#f5ecd9')}/>
-    <path d="M27 24l3 3 3-3M27 31l3 3 3-3" fill="none" stroke="#f5ecd9" stroke-width="1.6" stroke-linecap="round"/>`,
-  candle: (p) => `
-    <rect x="25" y="26" width="14" height="27" rx="2.5" ${p('#f5ecd9')}/>
-    <path d="M25 30c3 0 3 5 5 5s2-3 4-3 2 2 5 1" fill="none" stroke="${R}" stroke-width="2"/>
-    <path d="M32 9c5 6 5.5 9 3 12-1.6 1.6-4.4 1.6-6 0-2.5-3-2-6 3-12z" ${p(Y)}/>
-    <path d="M20 53h24" fill="none" stroke="${G}" stroke-width="3" stroke-linecap="round"/>
-    <circle cx="21" cy="50" r="2.4" ${p(R)}/><circle cx="43" cy="50" r="2.4" ${p(R)}/>`,
-  bird: (p) => `
-    <path d="M14 34c0-9 8-15 17-15 6 0 10 3 12 6l8-2-4 6c0 10-8 16-18 16-9 0-15-4-15-11z" ${p(R)}/>
-    <path d="M22 33c4-4 11-4 15 0-3 5-10 7-15 0z" ${p('#8e2321')}/>
-    <path d="M14 36l-6 4 7 1" ${p('#8e2321')}/>
-    <circle cx="37" cy="26" r="1.8" fill="#3a2e26"/>
-    <path d="M24 46v5M30 46v5" fill="none" stroke="#3a2e26" stroke-width="1.6" stroke-linecap="round"/>`,
-  bell: (p) => `
-    <path d="M32 18c-9 0-13 7-13 15v8l-4 5h34l-4-5v-8c0-8-4-15-13-15z" ${p(Y)}/>
-    <circle cx="32" cy="49" r="3.5" ${p('#8a5a3b')}/>
-    <path d="M32 18c-5-7-14-6-13 0 1 4 9 3 13 0zM32 18c5-7 14-6 13 0-1 4-9 3-13 0z" ${p(R)}/>
-    <path d="M24 36h16" fill="none" stroke="#f5ecd9" stroke-width="1.5" stroke-dasharray="2 2"/>`,
-};
-
-export const MOTIF_IDS = Object.keys(MOTIF_ART);
-
-export function motifArt(id, style, line) {
-  const draw = MOTIF_ART[id];
-  return draw ? svg(draw(paint(style, line), line)) : '';
-}
-
+// ---------- the cottage roof (other shapes are further down) ----------
 function cottageRoof(smoke) {
   return `
     <g class="chimney">

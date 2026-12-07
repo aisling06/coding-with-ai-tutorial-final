@@ -1,6 +1,7 @@
 /* Pinecone Cottage: cozy felt-and-paper look. Theme colors (--bg, --roof, ...) are set by
    applyTheme() in src/app.js; the values here are the default deep pine green. */
 :root {
+  --card-paper: #fbf7ee;
   --bg: #24402f;
   --bg2: #1a3024;
   --roof: #8e2f2a;
@@ -202,12 +203,8 @@ svg { display: block; width: 100%; height: 100%; }
   background: var(--wood); color: var(--paper); font-size: 15px; line-height: 20px; font-weight: 700;
 }
 .slot.empty::after { content: ''; position: absolute; inset: 4px; border: 1.2px dashed rgba(94, 59, 37, .25); border-radius: 4px; }
-.slot.covered { background: var(--cover); }
-.slot.covered::after { content: ''; position: absolute; inset: 4px; border: 1.2px dashed var(--line); opacity: .45; border-radius: 4px; }
-.slot .motif { width: 64%; height: 64%; }
-.slot.wide .motif { width: 64px; height: 64px; }
-.slot .door { position: absolute; inset: 0; background: var(--cover); transform-origin: left center; z-index: 1; opacity: 0; }
-.slot.covered .motif { position: relative; z-index: 2; }
+.slot.covered { background: var(--card-paper); }
+.slot .door { position: absolute; inset: 0; background: var(--card-paper); transform-origin: left center; z-index: 4; opacity: 0; }
 .slot.ready { animation: ready 2.4s ease-in-out infinite; }
 @keyframes ready { 50% { box-shadow: inset 0 0 0 1.5px rgba(94, 59, 37, .35), 0 0 0 3px var(--accent); } }
 .slot .ribbon {
@@ -215,7 +212,7 @@ svg { display: block; width: 100%; height: 100%; }
   background: var(--accent); color: var(--ink); font-size: 10px; font-weight: 700; padding: 1px 22px; letter-spacing: .04em;
 }
 .slot.opening { animation: none; perspective: 400px; }
-.slot.opening .motif, .slot.opening .num, .slot.opening .ribbon { transition: opacity .2s; opacity: 0; }
+.slot.opening .dcard, .slot.opening .ribbon { transition: opacity .2s; opacity: 0; }
 .slot.opening .door { opacity: 1; animation: door .65s ease-in forwards; }
 @keyframes door { to { transform: rotateY(-100deg); opacity: .6; } }
 .slot.opened { background: var(--paper); }
@@ -246,6 +243,32 @@ svg { display: block; width: 100%; height: 100%; }
 .actions { display: grid; gap: 12px; justify-items: center; }
 .actions .btn { width: min(300px, 100%); }
 .hint { margin: 0; font-size: 14px; opacity: .85; }
+
+/* ---------- door cards (src/cards.js) ----------
+   Cream paper + a frame in the cover color (--frame) + a painted scene.
+   Watercolor cards get a wavy ricrac border (border-image from ricrac() in cards.js);
+   ink & wash cards get a double line with a dotted inner frame. */
+.svg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.dcard {
+  position: absolute; inset: 0; display: grid; place-items: center; color: var(--frame);
+  background: var(--felt), var(--card-paper);
+}
+.dcard .art { width: 86%; height: 86%; position: relative; z-index: 1; }
+.dcard .frame { position: absolute; pointer-events: none; }
+.dcard-color .frame { inset: 3px; border: 8px solid transparent; border-image: var(--ricrac) 12 round; }
+.dcard-line .frame {
+  inset: 4px; border: 1.5px solid var(--frame); border-radius: 3px;
+  box-shadow: inset 0 0 0 2px var(--card-paper), inset 0 0 0 2.8px var(--frame);
+}
+.dcard-line .frame::after {
+  content: ''; position: absolute; inset: 5px; border: 1.4px dotted var(--frame); border-radius: 2px; opacity: .75;
+}
+.card-num {
+  position: absolute; left: 10px; top: 7px; z-index: 2; font-family: var(--serif); font-weight: 700;
+  font-size: 15px; line-height: 1; color: var(--ink);
+}
+.cover-preview .card-num { font-size: 22px; left: 14px; top: 11px; }
+.slot.wide .dcard .art { width: auto; height: 86%; aspect-ratio: 1; }
 
 /* ---------- house shapes ----------
    --face is the wall color for shapes whose walls aren't the theme's cream;
@@ -304,12 +327,9 @@ svg { display: block; width: 100%; height: 100%; }
 .flow-nav .btn.primary { flex: 1.4; }
 
 .cover-preview {
-  position: relative; width: 150px; height: 128px; margin: 0 auto; border-radius: 10px;
-  background: var(--cover); display: grid; place-items: center;
-  box-shadow: inset 0 0 0 1.5px rgba(94, 59, 37, .35), 0 6px 14px rgba(0, 0, 0, .15);
+  position: relative; width: 164px; height: 151px; margin: 0 auto; border-radius: 6px; overflow: hidden;
+  box-shadow: 0 8px 18px rgba(58, 46, 38, .18);
 }
-.cover-preview svg { width: 84px; height: 84px; }
-.cover-preview .big-num { position: absolute; left: 10px; top: 4px; font-family: var(--serif); font-size: 30px; font-weight: 700; color: var(--line); }
 .caption { text-align: center; font-size: 13px; color: var(--ink-soft); margin: 10px 0; }
 .colors { display: flex; justify-content: center; gap: 14px; margin-bottom: 14px; }
 .color-dot { width: 30px; height: 30px; border-radius: 50%; border: 0; box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--oat); }
@@ -321,10 +341,10 @@ svg { display: block; width: 100%; height: 100%; }
 .tabs button.on { border-color: var(--wood); color: var(--ink); font-weight: 700; }
 .cover-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 260px; overflow: auto; padding: 2px; }
 .cover-opt {
-  aspect-ratio: 1 / .86; border-radius: 8px; border: 0; background: var(--cover); padding: 14%;
-  box-shadow: inset 0 0 0 1.5px rgba(94, 59, 37, .3);
+  position: relative; aspect-ratio: 1 / .92; border-radius: 6px; border: 0; padding: 0; overflow: hidden;
+  box-shadow: 0 2px 6px rgba(58, 46, 38, .14);
 }
-.cover-opt.on { box-shadow: inset 0 0 0 1.5px rgba(94, 59, 37, .3), 0 0 0 3px var(--wood); }
+.cover-opt.on { box-shadow: 0 0 0 3px var(--wood), 0 2px 6px rgba(58, 46, 38, .14); }
 
 .shelf {
   display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; padding: 10px 8px 4px; border-radius: 14px;

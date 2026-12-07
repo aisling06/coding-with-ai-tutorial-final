@@ -4,7 +4,7 @@ A little Christmas advent house your friends fill for you. The app is in English
 
 1. **Build a house.** Give it a name, a style and a color. It has 25 slots, one for each day from Dec 1 to Dec 25, and a countdown to Christmas.
 2. **Send the link.** Friends open it on their phone. No app to install.
-3. **Friends hide a gift.** Each friend picks a slot, chooses a cover (9 patterns, line art or colored, 4 colors), picks a gift from the shelf (20 gifts), and writes a letter. They can sign it or stay anonymous, and can attach a photo.
+3. **Friends hide a gift.** Each friend picks a slot, chooses a card for the door (9 painted scenes, watercolor or ink & wash, 4 frame colors), picks a gift from the shelf (20 gifts), and writes a letter. They can sign it or stay anonymous, and can attach a photo.
 4. **Wait.** Until Christmas you only see the covers. Nobody can read the letters, you included.
 5. **Christmas.** On Dec 25 the box seals (no more gifts) and you open the slots one by one: each opens like a little door and shows the gift and the letter.
 6. **Easter eggs.** A gnome climbs onto the roof once 5 gifts are in. A cat sits on the doorstep on Christmas. When every gift is open, Santa leaves you a ticket to "The Christmas Finale", a page that sums up your year.
@@ -69,7 +69,8 @@ That needs Node from nodejs.org. Without Node, start the server and open http://
 
 - `index.html`, `styles.css`: the page and the cozy felt-and-paper look.
 - `src/app.js`: screens, the gift flow, opening gifts, easter eggs, the demo panel.
-- `src/art.js`: every illustration, hand-drawn as SVG: gifts, cover patterns, the 4 roofs, gnome, cat, Santa.
+- `src/art.js`: hand-drawn SVG for gifts, the 4 roofs, gnome, cat and Santa.
+- `src/cards.js`: the door cards: 9 painted scenes in two styles, plus their frames.
 - `src/catalog.js`: colors, house styles, cover colors, patterns and gifts you can pick.
 - `src/calendar.js`: countdown and "is it Christmas yet" (no DOM, tested).
 - `src/house.js`: slot pages and gift validation (no DOM, tested).

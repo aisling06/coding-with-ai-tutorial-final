@@ -16,7 +16,7 @@ function setup(start) {
 }
 
 const gift = (slot, extra = {}) => ({
-  slot, coverMotif: 'star', coverStyle: 'line', coverColor: 'green', giftId: 'book',
+  slot, coverMotif: 'tree', coverStyle: 'line', coverColor: 'green', giftId: 'book',
   letter: 'Merry Christmas!', fromName: 'Leo', anonymous: false, ...extra,
 });
 

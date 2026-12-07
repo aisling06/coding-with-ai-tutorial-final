@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { PAGES, freeSlots, validateGift, validateHouse, signature, summarize, possessive } from '../src/house.js';
 
 const good = {
-  slot: 3, coverMotif: 'holly', coverStyle: 'color', coverColor: 'red',
+  slot: 3, coverMotif: 'wreath', coverStyle: 'color', coverColor: 'red',
   giftId: 'cocoa', letter: 'Merry Christmas!', fromName: 'Lily', anonymous: false, photo: '',
 };
 

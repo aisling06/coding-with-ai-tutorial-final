@@ -1,5 +1,6 @@
 // Everything a user can pick: house themes, house shapes, cover colors, cover patterns and gifts.
-// The pictures for each id live in src/art.js; tests/catalog.test.js checks every id has one.
+// Pictures live in src/art.js (gifts, roofs) and src/cards.js (door covers);
+// tests/catalog.test.js checks every id has one.
 
 export const THEMES = [
   { id: 'pine', name: 'Pine', bg: '#24402f', bg2: '#1a3024', roof: '#8e2f2a', wall: '#efe3c8',
@@ -21,30 +22,31 @@ export const SHAPES = [
   { id: 'cabin', name: 'Log Cabin', title: 'Cabin' },
 ];
 
-// `line` is the color of the drawing on top of the cover.
+// Cover colors set the card's frame and little sprinkles. The cards themselves are cream paper.
 export const COVER_COLORS = [
-  { id: 'cream', name: 'Cream', fill: '#f5ecd9', line: '#5b4a3a' },
-  { id: 'green', name: 'Pine', fill: '#2f5240', line: '#f5ecd9' },
-  { id: 'red', name: 'Berry', fill: '#a8302c', line: '#f5ecd9' },
-  { id: 'mustard', name: 'Mustard', fill: '#d9a441', line: '#4a3426' },
+  { id: 'red', name: 'Berry', fill: '#b8322f' },
+  { id: 'green', name: 'Pine', fill: '#5d7a45' },
+  { id: 'blue', name: 'Frost', fill: '#7f9bb3' },
+  { id: 'gold', name: 'Gold', fill: '#c9973b' },
 ];
 
-// Each pattern comes in two styles: hand-drawn line art, or a colored illustration.
+// Each card scene comes in two painting styles (see src/cards.js).
 export const COVER_STYLES = [
-  { id: 'line', name: 'Line art' },
-  { id: 'color', name: 'Color' },
+  { id: 'color', name: 'Watercolor' },
+  { id: 'line', name: 'Ink & wash' },
 ];
 
+// The card scenes behind each door. Pictures live in src/cards.js.
 export const MOTIFS = [
-  { id: 'holly', name: 'Holly' },
-  { id: 'star', name: 'Star' },
-  { id: 'snowflake', name: 'Snowflake' },
-  { id: 'bow', name: 'Bow' },
-  { id: 'tree', name: 'Little Tree' },
-  { id: 'mitten', name: 'Mitten' },
-  { id: 'candle', name: 'Candle' },
-  { id: 'bird', name: 'Robin' },
-  { id: 'bell', name: 'Bell' },
+  { id: 'wreath', name: 'Candle Wreath' },
+  { id: 'goose', name: 'Christmas Goose' },
+  { id: 'tree', name: 'Little Pine' },
+  { id: 'nutcracker', name: 'Nutcracker' },
+  { id: 'ballerina', name: 'Sugar Plum' },
+  { id: 'cat', name: 'Napping Cat' },
+  { id: 'robin', name: 'Winter Robin' },
+  { id: 'cocoa', name: 'Cocoa & Ginger' },
+  { id: 'sled', name: 'Gift Sled' },
 ];
 
 export const GIFTS = [
