@@ -1,6 +1,6 @@
 // Rules for slots and gifts. No DOM code here, so it can be tested with `node --test`.
 import { SLOT_COUNT } from './calendar.js';
-import { GIFTS, MOTIFS, COVER_COLORS, COVER_STYLES, THEMES, findById } from './catalog.js';
+import { GIFTS, MOTIFS, COVER_COLORS, COVER_STYLES, THEMES, SHAPES, findById } from './catalog.js';
 
 export const MAX_NAME = 20;
 export const MAX_LETTER = 500;
@@ -26,10 +26,11 @@ export function cleanName(name) {
 }
 
 // Checks a house before it is created. Returns a list of problems (empty means OK).
-export function validateHouse({ ownerName, theme }) {
+export function validateHouse({ ownerName, theme, shape }) {
   const errors = [];
-  if (!cleanName(ownerName)) errors.push('给小屋的主人起个名字吧');
-  if (!findById(THEMES, theme)) errors.push('选一个小屋颜色');
+  if (!cleanName(ownerName)) errors.push('Give your house an owner name');
+  if (!findById(THEMES, theme)) errors.push('Pick a color for your house');
+  if (!findById(SHAPES, shape)) errors.push('Pick a style for your house');
   return errors;
 }
 
@@ -37,27 +38,33 @@ export function validateHouse({ ownerName, theme }) {
 export function validateGift(gift, covers = []) {
   const errors = [];
   if (!Number.isInteger(gift.slot) || gift.slot < 1 || gift.slot > SLOT_COUNT) {
-    errors.push('先挑一个格子');
+    errors.push('Pick a slot first');
   } else if (covers.some((c) => c.slot === gift.slot)) {
-    errors.push('这一格刚被别人占了，换一格吧');
+    errors.push('Someone just took this slot. Try another one');
   }
-  if (!findById(MOTIFS, gift.coverMotif)) errors.push('给格子挑一张封面');
-  if (!findById(COVER_STYLES, gift.coverStyle)) errors.push('封面风格不对');
-  if (!findById(COVER_COLORS, gift.coverColor)) errors.push('给封面挑个颜色');
-  if (!findById(GIFTS, gift.giftId)) errors.push('挑一份礼物');
+  if (!findById(MOTIFS, gift.coverMotif)) errors.push('Pick a cover pattern');
+  if (!findById(COVER_STYLES, gift.coverStyle)) errors.push('Pick a cover style');
+  if (!findById(COVER_COLORS, gift.coverColor)) errors.push('Pick a cover color');
+  if (!findById(GIFTS, gift.giftId)) errors.push('Pick a gift');
   const letter = String(gift.letter ?? '').trim();
-  if (!letter) errors.push('写几句祝福吧');
-  if (letter.length > MAX_LETTER) errors.push(`信最多 ${MAX_LETTER} 个字`);
-  if (!gift.anonymous && !cleanName(gift.fromName)) errors.push('署个名，或者选择匿名');
+  if (!letter) errors.push('Write a few words in your letter');
+  if (letter.length > MAX_LETTER) errors.push(`Letters can be up to ${MAX_LETTER} characters`);
+  if (!gift.anonymous && !cleanName(gift.fromName)) errors.push('Sign your name, or send it anonymously');
   if (gift.photo && (!String(gift.photo).startsWith('data:image/') || gift.photo.length > MAX_PHOTO_CHARS)) {
-    errors.push('照片太大了，换一张试试');
+    errors.push('That photo is too big. Try another one');
   }
   return errors;
 }
 
 // The name shown on a letter.
 export function signature(gift) {
-  return gift.anonymous ? '一位神秘的朋友' : cleanName(gift.fromName);
+  return gift.anonymous ? 'A secret friend' : cleanName(gift.fromName);
+}
+
+// "Mia's" for the heading.
+export function possessive(name) {
+  const n = cleanName(name);
+  return /s$/i.test(n) ? `${n}'` : `${n}'s`;
 }
 
 // Numbers for the finale page.

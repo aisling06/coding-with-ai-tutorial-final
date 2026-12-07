@@ -13,6 +13,7 @@ create table if not exists houses (
   id               text primary key,
   owner_name       text not null check (char_length(owner_name) between 1 and 20),
   theme            text not null default 'pine',
+  shape            text not null default 'cottage',
   year             int  not null,
   token_hash       text not null,
   ticket_kept      boolean not null default false,
@@ -36,6 +37,9 @@ create table if not exists gifts (
   unique (house_id, slot)
 );
 
+-- For databases made before house shapes existed.
+alter table houses add column if not exists shape text not null default 'cottage';
+
 alter table houses enable row level security;
 alter table gifts  enable row level security;
 
@@ -54,26 +58,28 @@ language sql stable security definer set search_path = public as $$
   select exists (select 1 from houses where id = h and token_hash = pc_hash(token));
 $$;
 
-create or replace function create_house(p_id text, p_owner_name text, p_theme text, p_year int, p_token text)
+drop function if exists create_house(text, text, text, int, text);
+create or replace function create_house(p_id text, p_owner_name text, p_theme text, p_shape text, p_year int, p_token text)
 returns json language plpgsql security definer set search_path = public as $$
 begin
-  insert into houses (id, owner_name, theme, year, token_hash)
-  values (p_id, trim(p_owner_name), p_theme, p_year, pc_hash(p_token));
+  insert into houses (id, owner_name, theme, shape, year, token_hash)
+  values (p_id, trim(p_owner_name), p_theme, p_shape, p_year, pc_hash(p_token));
   return get_house(p_id);
 end $$;
 
 create or replace function get_house(p_id text)
 returns json language sql stable security definer set search_path = public as $$
-  select json_build_object('id', id, 'ownerName', owner_name, 'theme', theme, 'year', year,
+  select json_build_object('id', id, 'ownerName', owner_name, 'theme', theme, 'shape', shape, 'year', year,
                            'createdAt', created_at, 'ticketKept', ticket_kept)
   from houses where id = p_id;
 $$;
 
-create or replace function update_house(p_id text, p_token text, p_theme text, p_ticket_kept boolean)
+drop function if exists update_house(text, text, text, boolean);
+create or replace function update_house(p_id text, p_token text, p_theme text, p_shape text, p_ticket_kept boolean)
 returns json language plpgsql security definer set search_path = public as $$
 begin
-  if not pc_owner_ok(p_id, p_token) then raise exception '只有小屋主人可以这样做'; end if;
-  update houses set theme = coalesce(p_theme, theme), ticket_kept = coalesce(p_ticket_kept, ticket_kept)
+  if not pc_owner_ok(p_id, p_token) then raise exception 'Only the owner of this house can do that'; end if;
+  update houses set theme = coalesce(p_theme, theme), shape = coalesce(p_shape, shape), ticket_kept = coalesce(p_ticket_kept, ticket_kept)
   where id = p_id;
   return get_house(p_id);
 end $$;
@@ -92,8 +98,8 @@ returns json language plpgsql security definer set search_path = public as $$
 declare y int;
 begin
   select year into y from houses where id = p_house_id;
-  if y is null then raise exception '找不到这间小屋'; end if;
-  if pc_unlocked(y) then raise exception '圣诞节到了，小屋已经封箱啦'; end if;
+  if y is null then raise exception 'Can''t find this house'; end if;
+  if pc_unlocked(y) then raise exception 'It''s Christmas: this house is sealed'; end if;
   insert into gifts (house_id, slot, cover_motif, cover_style, cover_color, gift_id, letter,
                      from_name, anonymous, photo)
   values (p_house_id, p_slot, p_cover_motif, p_cover_style, p_cover_color, p_gift_id, trim(p_letter),
@@ -101,16 +107,16 @@ begin
   return json_build_object('slot', p_slot, 'coverMotif', p_cover_motif, 'coverStyle', p_cover_style,
                            'coverColor', p_cover_color, 'createdAt', now(), 'opened', false);
 exception when unique_violation then
-  raise exception '这一格刚被别人占了，换一格吧';
+  raise exception 'Someone just took this slot. Try another one';
 end $$;
 
 create or replace function open_gifts(p_house_id text, p_token text)
 returns json language plpgsql security definer set search_path = public as $$
 declare y int;
 begin
-  if not pc_owner_ok(p_house_id, p_token) then raise exception '只有小屋主人可以这样做'; end if;
+  if not pc_owner_ok(p_house_id, p_token) then raise exception 'Only the owner of this house can do that'; end if;
   select year into y from houses where id = p_house_id;
-  if not pc_unlocked(y) then raise exception '还没到圣诞节，再等等哦'; end if;
+  if not pc_unlocked(y) then raise exception 'Not Christmas yet. Hang in there!'; end if;
   return (select coalesce(json_agg(json_build_object(
     'slot', slot, 'coverMotif', cover_motif, 'coverStyle', cover_style, 'coverColor', cover_color,
     'giftId', gift_id, 'letter', letter, 'fromName', from_name, 'anonymous', anonymous,
@@ -122,9 +128,9 @@ create or replace function mark_opened(p_house_id text, p_token text, p_slot int
 returns void language plpgsql security definer set search_path = public as $$
 declare y int;
 begin
-  if not pc_owner_ok(p_house_id, p_token) then raise exception '只有小屋主人可以这样做'; end if;
+  if not pc_owner_ok(p_house_id, p_token) then raise exception 'Only the owner of this house can do that'; end if;
   select year into y from houses where id = p_house_id;
-  if not pc_unlocked(y) then raise exception '还没到圣诞节，再等等哦'; end if;
+  if not pc_unlocked(y) then raise exception 'Not Christmas yet. Hang in there!'; end if;
   update gifts set opened_at = coalesce(opened_at, now()) where house_id = p_house_id and slot = p_slot;
 end $$;
 

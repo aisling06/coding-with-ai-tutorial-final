@@ -1,7 +1,7 @@
 {
-  "name": "松果小屋 Pinecone Cottage",
-  "short_name": "松果小屋",
-  "description": "一间可以收礼物的圣诞小屋",
+  "name": "Pinecone Cottage",
+  "short_name": "Pinecone",
+  "description": "A little Christmas house your friends fill with gifts",
   "start_url": "./#/",
   "display": "standalone",
   "background_color": "#24402f",

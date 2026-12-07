@@ -5,6 +5,7 @@
 // Every function is async so the app code doesn't care which backend it talks to.
 import { houseYear, isUnlocked } from '../calendar.js';
 import { validateGift, validateHouse, cleanName } from '../house.js';
+import { DEFAULT_SHAPE } from '../catalog.js';
 
 const DB_KEY = 'pinecone:db';
 
@@ -25,7 +26,7 @@ export function createLocalStore({ storage, now = () => new Date() }) {
   const save = (db) => storage.setItem(DB_KEY, JSON.stringify(db));
 
   const publicHouse = (h) => h && {
-    id: h.id, ownerName: h.ownerName, theme: h.theme, year: h.year,
+    id: h.id, ownerName: h.ownerName, theme: h.theme, shape: h.shape ?? DEFAULT_SHAPE, year: h.year,
     createdAt: h.createdAt, ticketKept: h.ticketKept,
   };
   const cover = (g) => ({
@@ -34,20 +35,20 @@ export function createLocalStore({ storage, now = () => new Date() }) {
   });
   const ownHouse = (db, id, token) => {
     const h = db.houses[id];
-    if (!h || h.token !== token) throw new Error('只有小屋主人可以这样做');
+    if (!h || h.token !== token) throw new Error('Only the owner of this house can do that');
     return h;
   };
 
   return {
     mode: 'local',
 
-    async createHouse({ ownerName, theme }) {
-      const errors = validateHouse({ ownerName, theme });
+    async createHouse({ ownerName, theme, shape = DEFAULT_SHAPE }) {
+      const errors = validateHouse({ ownerName, theme, shape });
       if (errors.length) throw new Error(errors[0]);
       const db = load();
       const created = now().toISOString();
       const house = {
-        id: randomId(), token: randomId(24), ownerName: cleanName(ownerName), theme,
+        id: randomId(), token: randomId(24), ownerName: cleanName(ownerName), theme, shape,
         year: houseYear(created), createdAt: created, ticketKept: false,
       };
       db.houses[house.id] = house;
@@ -64,6 +65,7 @@ export function createLocalStore({ storage, now = () => new Date() }) {
       const db = load();
       const h = ownHouse(db, id, token);
       if ('theme' in patch) h.theme = patch.theme;
+      if ('shape' in patch) h.shape = patch.shape;
       if ('ticketKept' in patch) h.ticketKept = Boolean(patch.ticketKept);
       save(db);
       return publicHouse(h);
@@ -77,8 +79,8 @@ export function createLocalStore({ storage, now = () => new Date() }) {
     async addGift(id, gift) {
       const db = load();
       const h = db.houses[id];
-      if (!h) throw new Error('找不到这间小屋');
-      if (isUnlocked(h.year, now())) throw new Error('圣诞节到了，小屋已经封箱啦');
+      if (!h) throw new Error("Can't find this house");
+      if (isUnlocked(h.year, now())) throw new Error("It's Christmas: this house is sealed");
       const list = db.gifts[id];
       const errors = validateGift(gift, list.map(cover));
       if (errors.length) throw new Error(errors[0]);
@@ -97,14 +99,14 @@ export function createLocalStore({ storage, now = () => new Date() }) {
     async openGifts(id, token) {
       const db = load();
       const h = ownHouse(db, id, token);
-      if (!isUnlocked(h.year, now())) throw new Error('还没到圣诞节，再等等哦');
+      if (!isUnlocked(h.year, now())) throw new Error('Not Christmas yet. Hang in there!');
       return db.gifts[id].map((g) => ({ ...g, opened: Boolean(g.openedAt) }));
     },
 
     async markOpened(id, token, slot) {
       const db = load();
       const h = ownHouse(db, id, token);
-      if (!isUnlocked(h.year, now())) throw new Error('还没到圣诞节，再等等哦');
+      if (!isUnlocked(h.year, now())) throw new Error('Not Christmas yet. Hang in there!');
       const g = db.gifts[id].find((x) => x.slot === slot);
       if (g && !g.openedAt) g.openedAt = now().toISOString();
       save(db);

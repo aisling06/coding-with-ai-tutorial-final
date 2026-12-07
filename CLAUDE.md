@@ -1,9 +1,10 @@
 # CLAUDE.md
 
 ## Project
-Pinecone Cottage (松果小屋): a mobile web app where you build a Christmas advent house with 25 slots,
+Pinecone Cottage: an English-language mobile web app where you build a Christmas advent house with 25 slots,
 send the link to friends, each friend hides a gift + letter (+ optional photo) behind a slot, and
-everything opens on Dec 25. Easter eggs: roof gnome, doorstep cat, Santa's finale ticket.
+everything opens on Dec 25. Houses have a style (cottage, castle, gingerbread, cabin) and a color theme.
+Easter eggs: roof gnome, doorstep cat, Santa's finale ticket.
 See README.md for features and files, PLAN.md for the step list.
 
 The repo used to hold Character Closet and Style Finder; both were removed (Dec 2026).
@@ -27,10 +28,13 @@ The repo used to hold Character Closet and Style Finder; both were removed (Dec 
 - When you add logic, add or update a test, and add the test file to the list in `tests/browser.html`.
 
 ## Design rules
+- All UI text is English (the owner talks to Claude in Chinese, but the app's users read English).
 - Look: cozy, felt and paper, deep pine green with cream, berry red and mustard. Dashed "stitch" lines.
 - All art is our own SVG in `src/art.js`. Don't copy another app's illustrations, names or layout.
-- New gift or pattern: add it to `src/catalog.js` AND draw it in `src/art.js`
+- New gift, pattern or house style: add it to `src/catalog.js` AND draw it in `src/art.js`
   (`tests/catalog.test.js` fails if a picture is missing). Keep the gift count a multiple of 4.
+- House styles only change the roof (`roofArt(shape)`, shared viewBox) and the wall look (`.shape-<id>` in
+  styles.css: `--face` wall color, `--gnome-x/-y` where the gnome sits). The 25-slot grid is the same for all.
 
 ## Data and security rules
 - Both backends (`src/store/local.js`, `src/store/supabase.js`) must expose the same functions.
@@ -44,5 +48,6 @@ The repo used to hold Character Closet and Style Finder; both were removed (Dec 
 
 ## localStorage keys
 - `pinecone:db`: local-mode database `{ houses, gifts }`. If its shape changes, old local houses may break; mention it.
+  Houses saved before styles existed have no `shape` and show as cottages.
 - `pinecone:keys`: `{ houseId: ownerToken }`.
 - `pinecone:demoDate`: the demo panel's pretend date (local mode only).

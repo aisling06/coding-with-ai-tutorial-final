@@ -17,12 +17,12 @@ function setup(start) {
 
 const gift = (slot, extra = {}) => ({
   slot, coverMotif: 'star', coverStyle: 'line', coverColor: 'green', giftId: 'book',
-  letter: '圣诞快乐', fromName: '小林', anonymous: false, ...extra,
+  letter: 'Merry Christmas!', fromName: 'Leo', anonymous: false, ...extra,
 });
 
 test('friends see covers but never letters', async () => {
   const { store } = setup(new Date(2026, 11, 6));
-  const { house } = await store.createHouse({ ownerName: '小松果', theme: 'pine' });
+  const { house } = await store.createHouse({ ownerName: 'Mia', theme: 'pine' });
   await store.addGift(house.id, gift(4));
   const covers = await store.listCovers(house.id);
   assert.equal(covers.length, 1);
@@ -33,41 +33,56 @@ test('friends see covers but never letters', async () => {
 
 test('two gifts cannot share a slot', async () => {
   const { store } = setup(new Date(2026, 11, 6));
-  const { house } = await store.createHouse({ ownerName: '小松果', theme: 'pine' });
+  const { house } = await store.createHouse({ ownerName: 'Mia', theme: 'pine' });
   await store.addGift(house.id, gift(4));
-  await assert.rejects(store.addGift(house.id, gift(4)), /占了/);
+  await assert.rejects(store.addGift(house.id, gift(4)), /took this slot/);
 });
 
 test('gifts stay locked until Christmas, even for the owner', async () => {
   const { store, clock } = setup(new Date(2026, 11, 6));
-  const { house, token } = await store.createHouse({ ownerName: '小松果', theme: 'pine' });
+  const { house, token } = await store.createHouse({ ownerName: 'Mia', theme: 'pine' });
   await store.addGift(house.id, gift(1));
-  await assert.rejects(store.openGifts(house.id, token), /还没到/);
+  await assert.rejects(store.openGifts(house.id, token), /Not Christmas yet/);
   clock.t = new Date(2026, 11, 25, 8);
   const gifts = await store.openGifts(house.id, token);
-  assert.equal(gifts[0].letter, '圣诞快乐');
+  assert.equal(gifts[0].letter, 'Merry Christmas!');
 });
 
 test('only the owner token opens gifts', async () => {
   const { store, clock } = setup(new Date(2026, 11, 6));
-  const { house } = await store.createHouse({ ownerName: '小松果', theme: 'pine' });
+  const { house } = await store.createHouse({ ownerName: 'Mia', theme: 'pine' });
   clock.t = new Date(2026, 11, 25, 8);
-  await assert.rejects(store.openGifts(house.id, 'wrong-token'), /主人/);
+  await assert.rejects(store.openGifts(house.id, 'wrong-token'), /Only the owner/);
 });
 
 test('no new gifts once the box is sealed on Christmas', async () => {
   const { store, clock } = setup(new Date(2026, 11, 6));
-  const { house } = await store.createHouse({ ownerName: '小松果', theme: 'pine' });
+  const { house } = await store.createHouse({ ownerName: 'Mia', theme: 'pine' });
   clock.t = new Date(2026, 11, 25, 0, 0, 1);
-  await assert.rejects(store.addGift(house.id, gift(2)), /封箱/);
+  await assert.rejects(store.addGift(house.id, gift(2)), /sealed/);
 });
 
 test('opening a gift is remembered', async () => {
   const { store, clock } = setup(new Date(2026, 11, 6));
-  const { house, token } = await store.createHouse({ ownerName: '小松果', theme: 'pine' });
+  const { house, token } = await store.createHouse({ ownerName: 'Mia', theme: 'pine' });
   await store.addGift(house.id, gift(7, { anonymous: true, fromName: '' }));
   clock.t = new Date(2026, 11, 25, 9);
   await store.markOpened(house.id, token, 7);
   const [c] = await store.listCovers(house.id);
   assert.equal(c.opened, true);
+});
+
+test('a house keeps its style, and the owner can change it', async () => {
+  const { store } = setup(new Date(2026, 11, 6));
+  const { house, token } = await store.createHouse({ ownerName: 'Mia', theme: 'sage', shape: 'gingerbread' });
+  assert.equal((await store.getHouse(house.id)).shape, 'gingerbread');
+  await store.updateHouse(house.id, token, { shape: 'castle' });
+  assert.equal((await store.getHouse(house.id)).shape, 'castle');
+  await assert.rejects(store.updateHouse(house.id, 'wrong-token', { shape: 'cabin' }), /Only the owner/);
+});
+
+test('houses saved before styles existed show up as cottages', async () => {
+  const { store } = setup(new Date(2026, 11, 6));
+  const { house } = await store.createHouse({ ownerName: 'Mia', theme: 'pine' });
+  assert.equal(house.shape, 'cottage');
 });

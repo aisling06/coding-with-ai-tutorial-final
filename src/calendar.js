@@ -34,14 +34,23 @@ export function daysLeft(year, now) {
   return countdown(year, now).days;
 }
 
-// "还有 3 天" for the toasts, or a special line on the last day.
+// "3 days to go" for the toasts, or a special line on the last day.
 export function waitText(year, now) {
-  if (isUnlocked(year, now)) return '圣诞节到啦';
+  if (isUnlocked(year, now)) return "It's Christmas!";
   const d = daysLeft(year, now);
-  return d === 0 ? '今晚零点就能拆啦' : `还有 ${d} 天`;
+  if (d === 0) return 'Opens at midnight tonight';
+  return d === 1 ? '1 day to go' : `${d} days to go`;
 }
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+// "Dec 6"
 export function formatShortDate(when) {
   const d = new Date(when);
-  return `${d.getMonth() + 1}月${d.getDate()}日`;
+  return `${MONTHS[d.getMonth()]} ${d.getDate()}`;
+}
+
+// "Dec 6, 2026"
+export function formatLongDate(when) {
+  return `${formatShortDate(when)}, ${new Date(when).getFullYear()}`;
 }

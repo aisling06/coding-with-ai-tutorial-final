@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PAGES, freeSlots, validateGift, validateHouse, signature, summarize } from '../src/house.js';
+import { PAGES, freeSlots, validateGift, validateHouse, signature, summarize, possessive } from '../src/house.js';
 
 const good = {
   slot: 3, coverMotif: 'holly', coverStyle: 'color', coverColor: 'red',
-  giftId: 'cocoa', letter: '圣诞快乐', fromName: '阿柚', anonymous: false, photo: '',
+  giftId: 'cocoa', letter: 'Merry Christmas!', fromName: 'Lily', anonymous: false, photo: '',
 };
 
 test('the two pages cover slots 1 to 25 exactly once', () => {
@@ -23,7 +23,7 @@ test('a complete gift is valid', () => {
 });
 
 test('a taken slot is rejected', () => {
-  assert.match(validateGift(good, [{ slot: 3 }])[0], /占了/);
+  assert.match(validateGift(good, [{ slot: 3 }])[0], /took this slot/);
 });
 
 test('missing pieces are reported', () => {
@@ -43,20 +43,25 @@ test('photos must be image data URLs', () => {
   assert.deepEqual(validateGift({ ...good, photo: 'data:image/jpeg;base64,AAAA' }), []);
 });
 
-test('a house needs a name and a known theme', () => {
-  assert.deepEqual(validateHouse({ ownerName: '小松果', theme: 'pine' }), []);
-  assert.equal(validateHouse({ ownerName: ' ', theme: 'neon' }).length, 2);
+test('a house needs a name, a known color and a known style', () => {
+  assert.deepEqual(validateHouse({ ownerName: 'Mia', theme: 'pine', shape: 'castle' }), []);
+  assert.equal(validateHouse({ ownerName: ' ', theme: 'neon', shape: 'igloo' }).length, 3);
+});
+
+test('possessive adds the right apostrophe', () => {
+  assert.equal(possessive('Mia'), "Mia's");
+  assert.equal(possessive('James'), "James'");
 });
 
 test('anonymous gifts are signed as a mystery friend', () => {
-  assert.equal(signature({ anonymous: true, fromName: '' }), '一位神秘的朋友');
-  assert.equal(signature({ anonymous: false, fromName: ' 阿柚 ' }), '阿柚');
+  assert.equal(signature({ anonymous: true, fromName: '' }), 'A secret friend');
+  assert.equal(signature({ anonymous: false, fromName: ' Lily ' }), 'Lily');
 });
 
 test('summarize counts each named friend once', () => {
   const s = summarize([
-    { fromName: '阿柚', anonymous: false }, { fromName: '阿柚', anonymous: false },
+    { fromName: 'Lily', anonymous: false }, { fromName: 'Lily', anonymous: false },
     { fromName: 'Leo', anonymous: false }, { fromName: '', anonymous: true },
   ]);
-  assert.deepEqual(s, { total: 4, friends: 2, secret: 1, names: ['阿柚', 'Leo'] });
+  assert.deepEqual(s, { total: 4, friends: 2, secret: 1, names: ['Lily', 'Leo'] });
 });

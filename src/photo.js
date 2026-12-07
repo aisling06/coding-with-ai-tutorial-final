@@ -3,7 +3,7 @@
 import { MAX_PHOTO_CHARS } from './house.js';
 
 export async function compressPhoto(file, maxSide = 720) {
-  if (!file.type.startsWith('image/')) throw new Error('只能上传图片哦');
+  if (!file.type.startsWith('image/')) throw new Error('Please choose an image file');
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement('canvas');
@@ -14,5 +14,5 @@ export async function compressPhoto(file, maxSide = 720) {
     const url = canvas.toDataURL('image/jpeg', quality);
     if (url.length <= MAX_PHOTO_CHARS) return url;
   }
-  throw new Error('照片太大了，换一张试试');
+  throw new Error('That photo is too big. Try another one');
 }

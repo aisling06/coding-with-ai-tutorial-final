@@ -1,8 +1,10 @@
 // The app: screens, the gift flow, opening gifts and the easter eggs.
 // Pages are picked by the URL hash:  #/  (home)   #/h/<id>  (a house)   #/h/<id>/finale
-import { THEMES, COVER_COLORS, COVER_STYLES, MOTIFS, GIFTS, DEFAULT_THEME, findById } from './catalog.js';
-import { countdown, waitText, isUnlocked, formatShortDate, SLOT_COUNT } from './calendar.js';
-import { PAGES, freeSlots, validateGift, signature, summarize, MAX_LETTER, MAX_NAME } from './house.js';
+import {
+  THEMES, SHAPES, COVER_COLORS, COVER_STYLES, MOTIFS, GIFTS, DEFAULT_THEME, DEFAULT_SHAPE, findById,
+} from './catalog.js';
+import { countdown, waitText, isUnlocked, formatShortDate, formatLongDate, SLOT_COUNT } from './calendar.js';
+import { PAGES, freeSlots, validateGift, signature, summarize, possessive, MAX_LETTER, MAX_NAME } from './house.js';
 import { giftArt, motifArt, roofArt, gnomeArt, catArt, santaArt, envelopeArt } from './art.js';
 import { store, ownerToken, saveOwnerToken, myHouseIds, forgetOwnerToken } from './store/index.js';
 import { now, demoDate, pretendItIs, setDemoDate } from './clock.js';
@@ -19,18 +21,20 @@ const state = {
   token: null,
   page: 1,
   flow: null,     // the friend's gift in progress
-  route: '',
 };
 
 // ---------- small helpers ----------
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pad = (n) => String(n).padStart(2, '0');
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const asFriend = () => sessionStorage.getItem('pinecone:asFriend') === '1';
 const isOwner = () => Boolean(state.token) && !asFriend();
 const unlocked = () => state.house && isUnlocked(state.house.year, now());
 const coverFor = (slot) => state.covers.find((c) => c.slot === slot);
 const giftFor = (slot) => state.gifts.find((g) => g.slot === slot);
 const shareLink = (id) => `${location.origin}${location.pathname}#/h/${id}`;
+const shapeOf = (h) => findById(SHAPES, h?.shape) ?? findById(SHAPES, DEFAULT_SHAPE);
+const houseName = (h) => `${possessive(h.ownerName)} ${shapeOf(h).title}`;
 
 function toast(msg) {
   toastEl.textContent = msg;
@@ -42,14 +46,7 @@ function toast(msg) {
 function applyTheme(themeId) {
   const t = findById(THEMES, themeId) ?? findById(THEMES, DEFAULT_THEME);
   const root = document.documentElement.style;
-  root.setProperty('--bg', t.bg);
-  root.setProperty('--bg2', t.bg2);
-  root.setProperty('--roof', t.roof);
-  root.setProperty('--wall', t.wall);
-  root.setProperty('--cellA', t.cellA);
-  root.setProperty('--cellB', t.cellB);
-  root.setProperty('--cellC', t.cellC);
-  root.setProperty('--accent', t.accent);
+  for (const key of ['bg', 'bg2', 'roof', 'wall', 'cellA', 'cellB', 'cellC', 'accent']) root.setProperty(`--${key}`, t[key]);
   root.setProperty('--brick', t.id === 'pine' ? '#a1483c' : t.roof);
 }
 
@@ -68,18 +65,34 @@ function topbar() {
     <header class="topbar">
       <a class="brand" href="#/"><span class="brand-star">✷</span> Pinecone Cottage</a>
       <nav>
-        ${state.house && isOwner() ? `<button class="link" data-action="journal">手记</button>` : ''}
-        <a class="link" href="#/">我的小屋</a>
-        <button class="link" data-action="demo">演示</button>
+        ${state.house && isOwner() ? `<button class="link" data-action="journal">Journal</button>` : ''}
+        <a class="link" href="#/">My houses</a>
+        <button class="link" data-action="demo">Demo</button>
       </nav>
     </header>`;
+}
+
+// Color and style pickers, used on the home page and in "Customize".
+function themePicker(selected, asButtons = false) {
+  return `<div class="themes">${THEMES.map((t) => asButtons
+    ? `<button class="theme-pick ${t.id === selected ? 'on' : ''}" data-action="theme-pick" data-id="${t.id}">
+         <span class="theme-dot" style="--a:${t.bg};--b:${t.roof}"></span><span>${t.name}</span></button>`
+    : `<label class="theme-pick"><input type="radio" name="theme" value="${t.id}" ${t.id === selected ? 'checked' : ''}>
+         <span class="theme-dot" style="--a:${t.bg};--b:${t.roof}"></span><span>${t.name}</span></label>`).join('')}</div>`;
+}
+
+function shapePicker(selected, asButtons = false) {
+  return `<div class="shapes">${SHAPES.map((s) => asButtons
+    ? `<button class="shape-pick ${s.id === selected ? 'on' : ''}" data-action="shape-pick" data-id="${s.id}">
+         <span class="shape-thumb shape-${s.id}">${roofArt(s.id, { smoke: false })}</span><span>${s.name}</span></button>`
+    : `<label class="shape-pick"><input type="radio" name="shape" value="${s.id}" ${s.id === selected ? 'checked' : ''}>
+         <span class="shape-thumb shape-${s.id}">${roofArt(s.id, { smoke: false })}</span><span>${s.name}</span></label>`).join('')}</div>`;
 }
 
 // ---------- routing ----------
 async function route() {
   closeSheet();
   const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
-  state.route = parts.join('/');
   if (parts[0] === 'h' && parts[1]) {
     await loadHouse(parts[1]);
     if (parts[2] === 'finale') return renderFinale();
@@ -111,7 +124,7 @@ async function loadHouse(id) {
   }
 }
 
-// ---------- home: make a house, or go back to yours ----------
+// ---------- home: build a house, or go back to yours ----------
 async function renderHome() {
   const mine = [];
   for (const id of myHouseIds()) {
@@ -122,40 +135,39 @@ async function renderHome() {
     ${topbar()}
     <main class="home">
       <div class="hero">
-        <div class="hero-roof">${roofArt()}</div>
-        <p class="eyebrow">Pinecone Cottage · 松果小屋</p>
-        <h1>一间可以收礼物的<br>圣诞小屋</h1>
-        <p class="lede">盖一间有 25 个小格子的小屋，把链接发给朋友。<br>每位朋友挑一格，藏一份礼物和一封信。<br>圣诞节那天，一格一格拆开。</p>
+        <div class="hero-roof shape-${DEFAULT_SHAPE}" id="hero-roof">${roofArt(DEFAULT_SHAPE)}</div>
+        <p class="eyebrow">Pinecone Cottage</p>
+        <h1>A little house<br>that collects Christmas gifts</h1>
+        <p class="lede">Build a house with 25 tiny doors and send the link to your friends.
+          Each friend picks a door and hides a gift and a letter behind it.
+          On Christmas Day, you open them one by one.</p>
       </div>
 
       ${mine.length ? `
         <section class="card">
-          <h2>我的小屋</h2>
+          <h2>My houses</h2>
           <ul class="my-houses">
-            ${mine.map((h) => `<li><a href="#/h/${esc(h.id)}"><span class="swatch" style="background:${findById(THEMES, h.theme)?.bg}"></span>${esc(h.ownerName)} 的小屋<span class="arrow">→</span></a></li>`).join('')}
+            ${mine.map((h) => `<li><a href="#/h/${esc(h.id)}"><span class="swatch" style="background:${findById(THEMES, h.theme)?.bg}"></span>${esc(houseName(h))}<span class="arrow">→</span></a></li>`).join('')}
           </ul>
         </section>` : ''}
 
       <form class="card create" data-form="create">
-        <h2>${mine.length ? '再盖一间' : '盖一间小屋'}</h2>
+        <h2>${mine.length ? 'Build another house' : 'Build your house'}</h2>
         <label class="field">
-          <span>小屋主人的名字</span>
-          <input name="ownerName" maxlength="${MAX_NAME}" placeholder="比如：小松果" autocomplete="off" required>
+          <span>Whose house is it?</span>
+          <input name="ownerName" maxlength="${MAX_NAME}" placeholder="Your name, e.g. Mia" autocomplete="off" required>
         </label>
         <fieldset class="field">
-          <legend>小屋的颜色</legend>
-          <div class="themes">
-            ${THEMES.map((t, i) => `
-              <label class="theme-pick">
-                <input type="radio" name="theme" value="${t.id}" ${i === 0 ? 'checked' : ''}>
-                <span class="theme-dot" style="--a:${t.bg};--b:${t.roof}"></span>
-                <span>${t.name}</span>
-              </label>`).join('')}
-          </div>
+          <legend>Style</legend>
+          ${shapePicker(DEFAULT_SHAPE)}
         </fieldset>
-        <button class="btn primary" type="submit">盖好了，开始收礼物 →</button>
+        <fieldset class="field">
+          <legend>Color</legend>
+          ${themePicker(DEFAULT_THEME)}
+        </fieldset>
+        <button class="btn primary" type="submit">Build it and start collecting →</button>
       </form>
-      ${store.mode === 'local' ? `<p class="fine">本地模式：小屋存在这台设备的浏览器里。要让朋友在自己手机上打开链接，请按 README 连上 Supabase。</p>` : ''}
+      ${store.mode === 'local' ? `<p class="fine">Local mode: houses live in this browser only. To let friends open your link on their own phones, connect Supabase (see the README).</p>` : ''}
     </main>`;
 }
 
@@ -167,7 +179,7 @@ function slotHTML(slot) {
   if (!c) {
     const canAdd = !isOwner() && !unlocked();
     return `
-      <button class="slot empty tint-${tint}${wide}" data-action="slot" data-slot="${slot}" aria-label="第 ${slot} 格，空">
+      <button class="slot empty tint-${tint}${wide}" data-action="slot" data-slot="${slot}" aria-label="Door ${slot}, empty">
         <span class="num">${slot}</span>
         ${canAdd ? '<span class="plus">+</span>' : ''}
       </button>`;
@@ -175,7 +187,7 @@ function slotHTML(slot) {
   const g = giftFor(slot);
   if (c.opened && g) {
     return `
-      <button class="slot opened${wide}" data-action="slot" data-slot="${slot}" aria-label="第 ${slot} 格，已拆：${esc(findById(GIFTS, g.giftId)?.name)}">
+      <button class="slot opened${wide}" data-action="slot" data-slot="${slot}" aria-label="Door ${slot}, opened: ${esc(findById(GIFTS, g.giftId)?.name)}">
         <span class="num small">${slot}</span>
         <span class="gift-mini">${giftArt(g.giftId)}</span>
       </button>`;
@@ -184,26 +196,31 @@ function slotHTML(slot) {
   const ready = isOwner() && unlocked();
   return `
     <button class="slot covered${wide}${ready ? ' ready' : ''}" data-action="slot" data-slot="${slot}"
-      style="--cover:${color.fill};--line:${color.line}" aria-label="第 ${slot} 格，已经有礼物">
+      style="--cover:${color.fill};--line:${color.line}" aria-label="Door ${slot}, a gift is waiting">
       <span class="door"></span>
       <span class="motif">${motifArt(c.coverMotif, c.coverStyle, color.line)}</span>
       <span class="num small">${slot}</span>
-      ${ready ? '<span class="ribbon">拆</span>' : ''}
+      ${ready ? '<span class="ribbon">Open</span>' : ''}
     </button>`;
+}
+
+function countdownInner() {
+  const t = countdown(state.house.year, now());
+  return `<b>${t.days}</b>d <b>${pad(t.hours)}</b>h <b>${pad(t.minutes)}</b>m <b>${pad(t.seconds)}</b>s`;
 }
 
 function countdownHTML() {
   if (unlocked()) return `<p class="subtitle script">Merry Christmas</p>`;
-  const t = countdown(state.house.year, now());
-  return `<p class="countdown" id="countdown"><b>${t.days}</b>天 <b>${pad(t.hours)}</b>时 <b>${pad(t.minutes)}</b>分 <b>${pad(t.seconds)}</b>秒</p>`;
+  return `<p class="countdown" id="countdown">${countdownInner()}</p>`;
 }
 
 function renderHouse() {
   if (!state.house) {
-    app.innerHTML = `${topbar()}<main class="home"><section class="card center"><h2>找不到这间小屋</h2><p class="lede">链接可能不完整，或者小屋在另一台设备上。</p><a class="btn primary" href="#/">盖一间自己的小屋</a></section></main>`;
+    app.innerHTML = `${topbar()}<main class="home"><section class="card center"><h2>We can't find this house</h2><p class="lede">The link may be cut off, or the house lives on another device.</p><a class="btn primary" href="#/">Build your own house</a></section></main>`;
     return;
   }
   const h = state.house;
+  const shape = shapeOf(h);
   const open = unlocked();
   const owner = isOwner();
   const total = state.covers.length;
@@ -213,33 +230,33 @@ function renderHouse() {
   const showGnome = open || total >= 5;
 
   let status;
-  if (open) status = owner ? `已拆 <b>${openedCount}</b> / ${total} 份礼物` : `${esc(h.ownerName)} 收到了 <b>${total}</b> 份礼物`;
-  else status = `已收到 <b>${total}</b> 份礼物 <span class="dot">·</span> 共 ${SLOT_COUNT} 格`;
+  if (open) status = owner ? `Opened <b>${openedCount}</b> of ${plural(total, 'gift')}` : `${esc(h.ownerName)} received <b>${total}</b> ${total === 1 ? 'gift' : 'gifts'}`;
+  else status = `<b>${total}</b> ${total === 1 ? 'gift' : 'gifts'} received <span class="dot">·</span> ${SLOT_COUNT} doors`;
 
   let primary;
-  if (owner && !open) primary = `<button class="btn primary" data-action="share">${total ? '再邀请一位朋友' : '邀请第一位朋友'}</button>`;
-  else if (owner && allOpened) primary = `<button class="btn primary" data-action="ticket">查看我的终章门票</button>`;
-  else if (owner && open) primary = total ? `<p class="hint">轻点封面，拆开朋友的礼物</p>` : `<p class="hint">今年的小屋空空的，明年早点邀请朋友吧</p>`;
+  if (owner && !open) primary = `<button class="btn primary" data-action="share">${total ? 'Invite another friend' : 'Invite your first friend'}</button>`;
+  else if (owner && allOpened) primary = `<button class="btn primary" data-action="ticket">See my finale ticket</button>`;
+  else if (owner && open) primary = total ? `<p class="hint">Tap a door to open your friend's gift</p>` : `<p class="hint">Your house is empty this year. Invite friends earlier next time!</p>`;
   else if (!open) primary = freeSlots(state.covers).length
-    ? `<button class="btn primary" data-action="give">挑一格，藏一份心意</button>`
-    : `<p class="hint">25 格都被填满啦</p>`;
-  else primary = `<p class="hint">圣诞节到了，小屋已经封箱</p>`;
+    ? `<button class="btn primary" data-action="give">Pick a door and hide a gift</button>`
+    : `<p class="hint">All 25 doors are taken!</p>`;
+  else primary = `<p class="hint">It's Christmas: this house is sealed</p>`;
 
   const secondary = owner
-    ? `<button class="btn ghost" data-action="theme">换个颜色</button>`
-    : `<a class="btn ghost" href="#/">我也要一间小屋</a>`;
+    ? `<button class="btn ghost" data-action="customize">Customize</button>`
+    : `<a class="btn ghost" href="#/">Build my own house</a>`;
 
   app.innerHTML = `
     ${topbar()}
-    ${asFriend() && state.token ? `<div class="banner">你正以朋友的身份看自己的小屋 · <button class="link" data-action="as-owner">回到主人视角</button></div>` : ''}
+    ${asFriend() && state.token ? `<div class="banner">You're viewing your house as a friend · <button class="link" data-action="as-owner">Back to owner view</button></div>` : ''}
     <main class="house-screen">
-      <h1 class="house-title">${esc(h.ownerName)}<span>的小屋</span></h1>
+      <h1 class="house-title">${esc(possessive(h.ownerName))} <span>${shape.title}</span></h1>
       ${countdownHTML()}
 
-      <div class="cottage ${open ? 'is-open' : ''}">
+      <div class="cottage shape-${shape.id} ${open ? 'is-open' : ''}">
         <div class="roof">
-          ${roofArt({ smoke: true })}
-          ${showGnome ? `<button class="gnome" data-action="gnome" aria-label="屋顶上的小客人">${gnomeArt()}</button>` : ''}
+          ${roofArt(shape.id)}
+          ${showGnome ? `<button class="gnome" data-action="gnome" aria-label="A little guest on the roof">${gnomeArt()}</button>` : ''}
         </div>
         <div class="wall">
           <div class="grid page-${page.id}">
@@ -247,7 +264,7 @@ function renderHouse() {
           </div>
         </div>
         <div class="doorstep">
-          ${open ? `<button class="cat" data-action="cat" aria-label="门口的小猫">${catArt()}</button>` : ''}
+          ${open ? `<button class="cat" data-action="cat" aria-label="A cat on the doorstep">${catArt()}</button>` : ''}
         </div>
         <div class="bubble" id="bubble" hidden></div>
       </div>
@@ -266,7 +283,7 @@ function renderHouse() {
   }
 }
 
-// ---------- friend: pick a slot → cover → gift → letter ----------
+// ---------- friend: pick a door → cover → gift → letter ----------
 function startFlow(slot) {
   state.flow = {
     step: 1, slot, coverMotif: MOTIFS[0].id, coverStyle: 'color', coverColor: 'red',
@@ -279,21 +296,22 @@ function flowHeader(title) {
   const f = state.flow;
   return `
     <div class="flow-head">
-      <span class="step">第 ${f.slot} 格 · ${f.step}/3</span>
+      <span class="step">Door ${f.slot} · ${f.step}/3</span>
       <h2>${title}</h2>
-      <button class="x" data-action="close-sheet" aria-label="关闭">×</button>
+      <button class="x" data-action="close-sheet" aria-label="Close">×</button>
     </div>`;
 }
 
 function renderFlow() {
   const f = state.flow;
   if (!f) return;
+  const owner = esc(state.house.ownerName);
   const color = findById(COVER_COLORS, f.coverColor);
   if (f.step === 1) {
     const options = MOTIFS.flatMap((m) => COVER_STYLES.map((s) => ({ motif: m.id, style: s.id, name: m.name })))
       .filter((o) => f.filter === 'all' || o.style === f.filter);
     openSheet(`
-      ${flowHeader('给这格挑张封面')}
+      ${flowHeader('Choose a cover for this door')}
       <div class="cover-preview" style="--cover:${color.fill};--line:${color.line}">
         <span class="big-num">${f.slot}</span>
         ${motifArt(f.coverMotif, f.coverStyle, color.line)}
@@ -303,7 +321,7 @@ function renderFlow() {
         ${COVER_COLORS.map((c) => `<button class="color-dot ${c.id === f.coverColor ? 'on' : ''}" style="background:${c.fill}" data-action="cover-color" data-id="${c.id}" aria-label="${c.name}"></button>`).join('')}
       </div>
       <div class="tabs">
-        ${[{ id: 'all', name: '全部' }, ...COVER_STYLES].map((t) => `<button class="${t.id === f.filter ? 'on' : ''}" data-action="cover-filter" data-id="${t.id}">${t.name}</button>`).join('')}
+        ${[{ id: 'all', name: 'All' }, ...COVER_STYLES].map((t) => `<button class="${t.id === f.filter ? 'on' : ''}" data-action="cover-filter" data-id="${t.id}">${t.name}</button>`).join('')}
       </div>
       <div class="cover-grid">
         ${options.map((o) => `
@@ -313,12 +331,12 @@ function renderFlow() {
           </button>`).join('')}
       </div>
       <div class="flow-nav">
-        <button class="btn ghost" data-action="close-sheet">‹ 换格子</button>
-        <button class="btn primary" data-action="flow-next">下一步 · 挑心意 →</button>
+        <button class="btn ghost" data-action="close-sheet">‹ Other door</button>
+        <button class="btn primary" data-action="flow-next">Next · pick a gift →</button>
       </div>`, 'flow');
   } else if (f.step === 2) {
     openSheet(`
-      ${flowHeader(`你想送 ${esc(state.house.ownerName)} 哪一件？`)}
+      ${flowHeader(`What would you like to give ${owner}?`)}
       <div class="shelf">
         ${GIFTS.map((g) => `
           <button class="shelf-item ${g.id === f.giftId ? 'on' : ''}" data-action="gift-pick" data-id="${g.id}">
@@ -326,40 +344,40 @@ function renderFlow() {
           </button>`).join('')}
       </div>
       <div class="flow-nav">
-        <button class="btn ghost" data-action="flow-back">‹ 上一步</button>
-        <button class="btn primary" data-action="flow-next" ${f.giftId ? '' : 'disabled'}>下一步 · 写信 →</button>
+        <button class="btn ghost" data-action="flow-back">‹ Back</button>
+        <button class="btn primary" data-action="flow-next" ${f.giftId ? '' : 'disabled'}>Next · write a letter →</button>
       </div>`, 'flow');
   } else if (f.step === 3) {
     openSheet(`
-      ${flowHeader('写一封信，夹进礼物里')}
+      ${flowHeader('Tuck a letter in with your gift')}
       <div class="letter paper">
-        <p class="date">${now().getFullYear()}.${pad(now().getMonth() + 1)}.${pad(now().getDate())}</p>
-        <p class="dear">Dear ${esc(state.house.ownerName)},</p>
-        <textarea name="letter" maxlength="${MAX_LETTER}" rows="6" placeholder="写下你想送给 TA 的圣诞祝福……">${esc(f.letter)}</textarea>
+        <p class="date">${formatLongDate(now())}</p>
+        <p class="dear">Dear ${owner},</p>
+        <textarea name="letter" maxlength="${MAX_LETTER}" rows="6" placeholder="Write your Christmas wishes…">${esc(f.letter)}</textarea>
         <div class="sign">
           <span>Love,</span>
-          <input name="fromName" maxlength="${MAX_NAME}" placeholder="你的名字" value="${esc(f.fromName)}" ${f.anonymous ? 'disabled' : ''}>
+          <input name="fromName" maxlength="${MAX_NAME}" placeholder="your name" value="${esc(f.fromName)}" ${f.anonymous ? 'disabled' : ''}>
         </div>
-        <label class="check"><input type="checkbox" name="anonymous" ${f.anonymous ? 'checked' : ''}> 匿名送出，让 TA 猜猜是谁</label>
+        <label class="check"><input type="checkbox" name="anonymous" ${f.anonymous ? 'checked' : ''}> Send anonymously and let them guess</label>
         <label class="polaroid ${f.photo ? 'has' : ''}">
-          ${f.photo ? `<img src="${f.photo}" alt="附上的照片">` : '<span>＋ 夹一张合照</span>'}
+          ${f.photo ? `<img src="${f.photo}" alt="Your attached photo">` : '<span>＋ Add a photo</span>'}
           <input type="file" name="photo" accept="image/*" hidden>
         </label>
-        ${f.photo ? '<button class="link small" data-action="photo-remove">去掉照片</button>' : ''}
+        ${f.photo ? '<button class="link small" data-action="photo-remove">Remove photo</button>' : ''}
       </div>
       <div class="flow-nav">
-        <button class="btn ghost" data-action="flow-back">‹ 上一步</button>
-        <button class="btn primary" data-action="flow-submit">封进小屋 ✉</button>
+        <button class="btn ghost" data-action="flow-back">‹ Back</button>
+        <button class="btn primary" data-action="flow-submit">Seal it in ✉</button>
       </div>`, 'flow');
   } else {
     openSheet(`
       <div class="done">
         <div class="done-envelope">${envelopeArt()}</div>
-        <h2>心意藏好啦</h2>
-        <p>它在第 ${f.slot} 格里，封面是${esc(findById(MOTIFS, f.coverMotif).name)}。<br>圣诞节那天，${esc(state.house.ownerName)} 才能拆开。</p>
+        <h2>Your gift is hidden!</h2>
+        <p>It's behind door ${f.slot}, under the ${esc(findById(MOTIFS, f.coverMotif).name.toLowerCase())} cover.<br>${owner} can open it on Christmas Day.</p>
         <div class="flow-nav">
-          <button class="btn ghost" data-action="close-sheet">回到小屋</button>
-          <a class="btn primary" href="#/">我也要一间小屋</a>
+          <button class="btn ghost" data-action="close-sheet">Back to the house</button>
+          <a class="btn primary" href="#/">Build my own house</a>
         </div>
       </div>`, 'flow');
   }
@@ -407,8 +425,8 @@ function showGift(g) {
   const gift = findById(GIFTS, g.giftId);
   openSheet(`
     <div class="reveal">
-      <button class="x" data-action="close-sheet" aria-label="关闭">×</button>
-      <p class="step">第 ${g.slot} 格</p>
+      <button class="x" data-action="close-sheet" aria-label="Close">×</button>
+      <p class="step">Door ${g.slot}</p>
       <div class="reveal-gift">${giftArt(g.giftId)}</div>
       <h2>${esc(gift?.name)}</h2>
       <div class="letter paper read">
@@ -416,35 +434,34 @@ function showGift(g) {
         <p class="dear">Dear ${esc(state.house.ownerName)},</p>
         <p class="body">${esc(g.letter).replace(/\n/g, '<br>')}</p>
         <p class="sign"><span>Love,</span> ${esc(signature(g))}</p>
-        ${g.photo ? `<div class="polaroid has static"><img src="${g.photo}" alt="朋友夹在信里的照片"></div>` : ''}
+        ${g.photo ? `<div class="polaroid has static"><img src="${g.photo}" alt="A photo your friend tucked in"></div>` : ''}
       </div>
-      <button class="btn primary" data-action="close-sheet">收下 ♥</button>
+      <button class="btn primary" data-action="close-sheet">Keep it ♥</button>
     </div>`, 'reveal-sheet');
 }
 
-// ---------- owner: invite, theme, journal ----------
+// ---------- owner: invite, customize, journal ----------
 function showShare() {
   const link = shareLink(state.house.id);
   openSheet(`
-    <div class="flow-head"><h2>把小屋链接发给朋友</h2><button class="x" data-action="close-sheet" aria-label="关闭">×</button></div>
-    <p class="lede">朋友打开链接，就能挑一格藏礼物。他们看不到别人写的信，你也要等到圣诞节才能拆。</p>
+    <div class="flow-head"><h2>Send your house to friends</h2><button class="x" data-action="close-sheet" aria-label="Close">×</button></div>
+    <p class="lede">Friends open the link, pick a door, and hide a gift. Nobody can read anyone else's letter, and you have to wait until Christmas too.</p>
     <div class="link-box"><input readonly value="${esc(link)}" id="share-link"></div>
     <div class="flow-nav">
-      ${navigator.share ? '<button class="btn ghost" data-action="native-share">用其他 App 分享</button>' : ''}
-      <button class="btn primary" data-action="copy-link">复制链接</button>
+      ${navigator.share ? '<button class="btn ghost" data-action="native-share">Share…</button>' : ''}
+      <button class="btn primary" data-action="copy-link">Copy link</button>
     </div>
-    ${store.mode === 'local' ? '<p class="fine">现在是本地模式：这个链接只能在这台设备、这个浏览器里打开。想试试朋友视角，点右上角「演示」→「以朋友身份看」。</p>' : ''}`);
+    ${store.mode === 'local' ? '<p class="fine">Local mode: this link only works on this device, in this browser. To try the friend side, tap Demo → View as a friend.</p>' : ''}`);
 }
 
-function showThemes() {
+function showCustomize() {
+  const h = state.house;
   openSheet(`
-    <div class="flow-head"><h2>换个颜色</h2><button class="x" data-action="close-sheet" aria-label="关闭">×</button></div>
-    <div class="themes big">
-      ${THEMES.map((t) => `
-        <button class="theme-pick ${t.id === state.house.theme ? 'on' : ''}" data-action="theme-pick" data-id="${t.id}">
-          <span class="theme-dot" style="--a:${t.bg};--b:${t.roof}"></span><span>${t.name}</span>
-        </button>`).join('')}
-    </div>`);
+    <div class="flow-head"><h2>Customize your house</h2><button class="x" data-action="close-sheet" aria-label="Close">×</button></div>
+    <p class="picker-label">Style</p>
+    ${shapePicker(shapeOf(h).id, true)}
+    <p class="picker-label">Color</p>
+    ${themePicker(h.theme, true)}`);
 }
 
 function showJournal() {
@@ -452,14 +469,14 @@ function showJournal() {
   const rows = [...state.covers].sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map((c) => {
     const g = giftFor(c.slot);
     const text = open && g
-      ? `<b>${esc(signature(g))}</b> 在第 ${c.slot} 格送了${esc(findById(GIFTS, g.giftId)?.name)}`
-      : `有人在第 ${c.slot} 格藏了一份心意`;
+      ? `Door ${c.slot}: ${esc(findById(GIFTS, g.giftId)?.name)} from <b>${esc(signature(g))}</b>`
+      : `Someone hid a gift behind door ${c.slot}`;
     return `<li><span class="when">${formatShortDate(c.createdAt)}</span><span>${text}</span></li>`;
   });
   openSheet(`
-    <div class="flow-head"><h2>小屋手记</h2><button class="x" data-action="close-sheet" aria-label="关闭">×</button></div>
-    ${rows.length ? `<ol class="journal">${rows.join('')}</ol>` : '<p class="lede">还没有人来过。把链接发给朋友吧。</p>'}
-    ${open ? '' : '<p class="fine">圣诞节前不会显示是谁送的，留点惊喜。</p>'}`);
+    <div class="flow-head"><h2>House journal</h2><button class="x" data-action="close-sheet" aria-label="Close">×</button></div>
+    ${rows.length ? `<ol class="journal">${rows.join('')}</ol>` : '<p class="lede">No visitors yet. Send your link to a friend!</p>'}
+    ${open ? '' : '<p class="fine">Names stay secret until Christmas.</p>'}`);
 }
 
 // ---------- easter eggs ----------
@@ -474,8 +491,8 @@ function say(text, cls) {
 }
 
 function gnomeLine() {
-  if (unlocked()) return '圣诞快乐！快去拆礼物吧';
-  const lines = [`${waitText(state.house.year, now())}，再忍忍`, '嘘……我在帮你看着礼物', `屋里已经藏了 ${state.covers.length} 份礼物`];
+  if (unlocked()) return 'Merry Christmas! Go open your gifts!';
+  const lines = [`${waitText(state.house.year, now())}. Patience!`, "Shh… I'm guarding your gifts", `${plural(state.covers.length, 'gift')} hidden so far`];
   return lines[Math.floor(Math.random() * lines.length)];
 }
 
@@ -488,16 +505,16 @@ function showTicket() {
           <p class="post">— North Pole Post —</p>
           <div class="santa">${santaArt()}</div>
           <h2>The Christmas Finale</h2>
-          <p>圣诞老人邀请你，来看今年的最后一章。</p>
+          <p>Join me for the final chapter.</p>
           <p class="script">Santa</p>
         </div>
         <div class="ticket-stub">
           <span>ADMIT</span><b>ONE</b><span>DEC</span><b>25</b><span class="barcode"></span>
         </div>
       </div>
-      <p class="caption">今年你收到了 ${s.total} 份心意</p>
-      <a class="btn primary" href="#/h/${esc(state.house.id)}/finale">进入终章 →</a>
-      <button class="link" data-action="keep-ticket">先收好门票</button>
+      <p class="caption">You received ${plural(s.total, 'gift')} this year</p>
+      <a class="btn primary" href="#/h/${esc(state.house.id)}/finale">Enter the finale →</a>
+      <button class="link" data-action="keep-ticket">Keep my ticket for later</button>
     </div>`, 'ticket-sheet');
 }
 
@@ -508,21 +525,23 @@ function renderFinale() {
     return;
   }
   const s = summarize(state.gifts);
+  const who = s.friends ? plural(s.friends, 'friend') : 'your friends';
+  const secret = s.secret ? `, plus ${s.secret} secret ${s.secret === 1 ? 'admirer' : 'admirers'} who wouldn't sign,` : '';
   app.innerHTML = `
     ${topbar()}
     <main class="finale">
       <p class="eyebrow">The Christmas Finale</p>
-      <h1>${esc(h.ownerName)}，圣诞快乐</h1>
+      <h1>Merry Christmas, ${esc(h.ownerName)}</h1>
       <div class="letter paper read santa-letter">
         <div class="santa small">${santaArt()}</div>
-        <p class="dear">亲爱的 ${esc(h.ownerName)}：</p>
-        <p class="body">今年冬天，${s.friends ? `有 ${s.friends} 位朋友` : '有朋友'}${s.secret ? `，还有 ${s.secret} 位不肯留名的神秘人，` : ''}一共往你的小屋里藏了 <b>${s.total}</b> 份心意。</p>
-        <p class="body">我替你一格一格看过了：每一份都包得很认真。小屋会一直留着，明年冬天，记得再把灯点亮。</p>
+        <p class="dear">Dear ${esc(h.ownerName)},</p>
+        <p class="body">This winter, ${who}${secret} tucked <b>${plural(s.total, 'gift')}</b> into your little ${esc(shapeOf(h).title.toLowerCase())}.</p>
+        <p class="body">I checked every door myself: each one was wrapped with so much care. Your house will be right here. Next winter, remember to light it up again.</p>
         <p class="sign"><span>Love,</span> Santa</p>
       </div>
-      ${s.names.length ? `<div class="names">${s.names.map((n) => `<span>${esc(n)}</span>`).join('')}${s.secret ? `<span>神秘人 ×${s.secret}</span>` : ''}</div>` : ''}
+      ${s.names.length ? `<div class="names">${s.names.map((n) => `<span>${esc(n)}</span>`).join('')}${s.secret ? `<span>Secret friend ×${s.secret}</span>` : ''}</div>` : ''}
       <div class="collage">${state.gifts.map((g) => `<span>${giftArt(g.giftId)}</span>`).join('')}</div>
-      <a class="btn primary" href="#/h/${esc(h.id)}">回到小屋</a>
+      <a class="btn primary" href="#/h/${esc(h.id)}">Back to my house</a>
     </main>`;
 }
 
@@ -532,25 +551,25 @@ function showDemo() {
   const h = state.house;
   const canSeed = h && !unlocked() && store.mode === 'local';
   openSheet(`
-    <div class="flow-head"><h2>演示控制</h2><button class="x" data-action="close-sheet" aria-label="关闭">×</button></div>
-    <p class="fine">后端：<b>${store.mode === 'local' ? '本地（这个浏览器）' : 'Supabase（在线）'}</b> · 现在：<b>${now().toLocaleString('zh-CN', { hour12: false })}</b>${fake ? '（假装的）' : ''}</p>
+    <div class="flow-head"><h2>Demo controls</h2><button class="x" data-action="close-sheet" aria-label="Close">×</button></div>
+    <p class="fine">Backend: <b>${store.mode === 'local' ? 'Local (this browser)' : 'Supabase (online)'}</b> · Now: <b>${now().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}</b>${fake ? ' (pretend)' : ''}</p>
     <div class="demo-list">
       ${store.mode === 'local' ? `
-        <button class="btn ghost" data-action="demo-christmas">假装今天是 12 月 25 日</button>
-        <button class="btn ghost" data-action="demo-dec">假装今天是 12 月 4 日</button>
-        ${fake ? '<button class="btn ghost" data-action="demo-real">回到真实时间</button>' : ''}` : '<p class="fine">在线模式下，服务器按真实时间判断能不能拆。</p>'}
-      ${h && state.token ? `<button class="btn ghost" data-action="${asFriend() ? 'as-owner' : 'as-friend'}">${asFriend() ? '回到主人视角' : '以朋友身份看'}</button>` : ''}
-      ${canSeed ? '<button class="btn ghost" data-action="demo-seed">让「朋友们」填满 24 格</button>' : ''}
-      ${store.mode === 'local' ? '<button class="btn danger" data-action="demo-reset">清空这台设备上的所有小屋</button>' : ''}
+        <button class="btn ghost" data-action="demo-christmas">Pretend it's December 25</button>
+        <button class="btn ghost" data-action="demo-dec">Pretend it's December 4</button>
+        ${fake ? '<button class="btn ghost" data-action="demo-real">Back to the real date</button>' : ''}` : '<p class="fine">Online, the server uses the real date to decide when gifts open.</p>'}
+      ${h && state.token ? `<button class="btn ghost" data-action="${asFriend() ? 'as-owner' : 'as-friend'}">${asFriend() ? 'Back to owner view' : 'View as a friend'}</button>` : ''}
+      ${canSeed ? '<button class="btn ghost" data-action="demo-seed">Let "friends" fill 24 doors</button>' : ''}
+      ${store.mode === 'local' ? '<button class="btn danger" data-action="demo-reset">Delete every house on this device</button>' : ''}
     </div>`);
 }
 
-const SAMPLE_FRIENDS = ['小林', '阿柚', 'Mia', '桃桃', 'Leo', '豆豆', '小满', 'Chloe'];
+const SAMPLE_FRIENDS = ['Lily', 'Leo', 'Mia', 'Noah', 'Ava', 'Sam', 'Chloe', 'Theo'];
 const SAMPLE_LINES = [
-  '圣诞快乐！希望新的一年，你每天都能喝到刚刚好温度的热可可。',
-  '谢谢你今年陪我走过那么多路。这份小礼物，配你的围巾刚好。',
-  '猜猜我是谁？提示：我们一起在图书馆熬过夜。',
-  '愿你的冬天有雪、有灯、有很多很多拥抱。',
+  'Merry Christmas! May every cup of cocoa this year be exactly the right temperature.',
+  'Thank you for walking through this year with me. This should go perfectly with your scarf.',
+  'Guess who? Hint: we survived finals week in the library together.',
+  'Wishing you a winter full of snow, twinkly lights and lots of hugs.',
 ];
 
 async function seedDemo() {
@@ -571,6 +590,17 @@ async function seedDemo() {
 }
 
 // ---------- events ----------
+async function updateHouse(patch) {
+  try {
+    state.house = await store.updateHouse(state.house.id, state.token, patch);
+    applyTheme(state.house.theme);
+    showCustomize();
+    renderHouse();
+  } catch (err) {
+    toast(err.message);
+  }
+}
+
 document.addEventListener('click', async (e) => {
   const el = e.target.closest('[data-action]');
   if (!el) return;
@@ -582,30 +612,30 @@ document.addEventListener('click', async (e) => {
   if (a === 'demo') return showDemo();
   if (a === 'journal') return showJournal();
   if (a === 'share') return showShare();
-  if (a === 'theme') return showThemes();
+  if (a === 'customize') return showCustomize();
   if (a === 'ticket') return showTicket();
   if (a === 'gnome') return say(gnomeLine(), 'from-roof');
-  if (a === 'cat') return say('喵～礼物都帮你守着呢', 'from-door');
+  if (a === 'cat') return say('Meow~ I kept your gifts safe', 'from-door');
 
   if (a === 'slot') {
     const slot = Number(el.dataset.slot);
     const c = coverFor(slot);
     if (isOwner()) {
-      if (!c) return toast('这一格还空着，等朋友来填');
+      if (!c) return toast('This door is still empty. Waiting for a friend!');
       if (!unlocked()) {
         el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
-        return toast(`圣诞节才能拆哦，${waitText(state.house.year, now())}`);
+        return toast(`No peeking until Christmas! ${waitText(state.house.year, now())}`);
       }
       return openSlot(slot, el);
     }
-    if (unlocked()) return toast('圣诞节到了，小屋已经封箱啦');
-    if (c) return toast('这一格已经有人藏了心意，换一格吧');
+    if (unlocked()) return toast("It's Christmas: this house is sealed");
+    if (c) return toast('Someone already hid a gift here. Try another door');
     return startFlow(slot);
   }
   if (a === 'give') {
     const free = freeSlots(state.covers);
     const onPage = free.filter((s) => (PAGES.find((p) => p.id === state.page) ?? PAGES[0]).slots.includes(s));
-    return startFlow((onPage[0] ?? free[0]));
+    return startFlow(onPage[0] ?? free[0]);
   }
 
   // gift flow
@@ -623,24 +653,17 @@ document.addEventListener('click', async (e) => {
   if (a === 'copy-link') {
     const input = document.getElementById('share-link');
     try { await navigator.clipboard.writeText(input.value); } catch { input.select(); document.execCommand('copy'); }
-    return toast('链接复制好了，发给朋友吧');
+    return toast('Link copied. Send it to a friend!');
   }
   if (a === 'native-share') {
-    return navigator.share({ title: `${state.house.ownerName} 的圣诞小屋`, text: '来我的小屋挑一格，藏一份圣诞心意吧', url: shareLink(state.house.id) }).catch(() => {});
+    return navigator.share({ title: houseName(state.house), text: 'Pick a door in my Christmas house and hide a little gift for me!', url: shareLink(state.house.id) }).catch(() => {});
   }
-  if (a === 'theme-pick') {
-    try {
-      state.house = await store.updateHouse(state.house.id, state.token, { theme: el.dataset.id });
-      applyTheme(state.house.theme);
-      showThemes();
-      renderHouse();
-    } catch (err) { toast(err.message); }
-    return;
-  }
+  if (a === 'theme-pick') return updateHouse({ theme: el.dataset.id });
+  if (a === 'shape-pick') return updateHouse({ shape: el.dataset.id });
   if (a === 'keep-ticket') {
     state.house = await store.updateHouse(state.house.id, state.token, { ticketKept: true }).catch(() => state.house);
     closeSheet();
-    return toast('门票收好了，随时可以回来看');
+    return toast('Ticket saved. Come back any time');
   }
 
   // demo
@@ -650,11 +673,11 @@ document.addEventListener('click', async (e) => {
   if (a === 'demo-dec') { pretendItIs(new Date(state.house?.year ?? now().getFullYear(), 11, 4, 20, 0)); return route(); }
   if (a === 'demo-real') { setDemoDate(null); return route(); }
   if (a === 'demo-seed') {
-    try { await seedDemo(); toast('朋友们都来过啦'); } catch (err) { toast(err.message); }
+    try { await seedDemo(); toast('Your friends stopped by!'); } catch (err) { toast(err.message); }
     return route();
   }
   if (a === 'demo-reset') {
-    if (!confirm('这会删掉这台设备上所有小屋和礼物，而且不能恢复。确定吗？')) return;
+    if (!confirm('This deletes every house and gift on this device, and it can\'t be undone. Are you sure?')) return;
     await store.resetAll();
     myHouseIds().forEach(forgetOwnerToken);
     setDemoDate(null);
@@ -672,6 +695,16 @@ document.addEventListener('input', (e) => {
 });
 
 document.addEventListener('change', async (e) => {
+  // Home page: preview the chosen style and color right away.
+  const form = e.target.closest('[data-form="create"]');
+  if (form && (e.target.name === 'shape' || e.target.name === 'theme')) {
+    const data = new FormData(form);
+    applyTheme(data.get('theme'));
+    const hero = document.getElementById('hero-roof');
+    hero.className = `hero-roof shape-${data.get('shape')}`;
+    hero.innerHTML = roofArt(data.get('shape'));
+    return;
+  }
   const f = state.flow;
   if (!f) return;
   if (e.target.name === 'anonymous') { f.anonymous = e.target.checked; return renderFlow(); }
@@ -686,7 +719,9 @@ document.addEventListener('submit', async (e) => {
   e.preventDefault();
   const data = new FormData(e.target);
   try {
-    const { house, token } = await store.createHouse({ ownerName: data.get('ownerName'), theme: data.get('theme') });
+    const { house, token } = await store.createHouse({
+      ownerName: data.get('ownerName'), theme: data.get('theme'), shape: data.get('shape'),
+    });
     saveOwnerToken(house.id, token);
     sessionStorage.removeItem('pinecone:asFriend');
     location.hash = `#/h/${house.id}`;
@@ -706,10 +741,7 @@ setInterval(() => {
   if (wasOpen !== null && open !== wasOpen) route();
   wasOpen = open;
   const el = document.getElementById('countdown');
-  if (el && !open) {
-    const t = countdown(state.house.year, now());
-    el.innerHTML = `<b>${t.days}</b>天 <b>${pad(t.hours)}</b>时 <b>${pad(t.minutes)}</b>分 <b>${pad(t.seconds)}</b>秒`;
-  }
+  if (el && !open) el.innerHTML = countdownInner();
 }, 1000);
 
 // See new gifts when a friend adds one and you come back to the tab.

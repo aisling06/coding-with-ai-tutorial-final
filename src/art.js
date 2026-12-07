@@ -237,10 +237,8 @@ export function motifArt(id, style, line) {
   return draw ? svg(draw(paint(style, line), line)) : '';
 }
 
-// ---------- the cottage roof (sits on top of the slot grid) ----------
-// Uses CSS variables from the theme so it recolors with the house.
-export function roofArt({ smoke = true } = {}) {
-  return svg(`
+function cottageRoof(smoke) {
+  return `
     <g class="chimney">
       <rect x="226" y="18" width="24" height="46" style="fill:var(--brick)"/>
       <rect x="221" y="12" width="34" height="10" rx="3" style="fill:var(--wall)"/>
@@ -263,9 +261,140 @@ export function roofArt({ smoke = true } = {}) {
       <path d="M0-12l3.2 8.8 8.8 3.2-8.8 3.2L0 12l-3.2-8.8L-12 0l8.8-3.2z" fill="#f6cf6b"/>
       <circle r="2.4" fill="#fbf6ec"/>
     </g>
-    <path d="M10 116h300v8H10z" style="fill:var(--wall)"/>
-    <path d="M10 124h300" stroke="rgba(0,0,0,.15)" stroke-width="2"/>
-  `, '0 -26 320 152');
+    ${eaves()}
+  `;
+}
+
+// ---------- the other house shapes ----------
+// All roofs share one viewBox so the slot grid below them lines up the same way.
+// They use CSS variables from the theme (--roof, --wall, --accent) so they recolor with the house,
+// and --face: the wall color of this shape (gingerbread and log walls aren't the theme's cream).
+
+// The band where the roof meets the wall.
+function eaves() {
+  return `
+    <path d="M10 116h300v8H10z" style="fill:var(--face, var(--wall))"/>
+    <path d="M10 124h300" stroke="rgba(0,0,0,.15)" stroke-width="2"/>`;
+}
+
+function archWindow(x, y, frame = 'var(--wall)', bars = 'var(--roof)') {
+  return `
+    <path d="M${x - 14} ${y + 28}V${y + 10}a14 14 0 0 1 28 0v18z" style="fill:${frame}"/>
+    <path d="M${x - 10} ${y + 28}V${y + 11}a10 10 0 0 1 20 0v17z" fill="#f6cf6b" class="glow"/>
+    <path d="M${x} ${y + 1}v27M${x - 10} ${y + 16}h20" stroke-width="2.2" style="stroke:${bars}"/>`;
+}
+
+function smokePuffs(x, y) {
+  return `<g class="smoke" fill="rgba(255,255,255,.55)"><circle cx="${x}" cy="${y}" r="5"/><circle cx="${x + 8}" cy="${y - 10}" r="6"/><circle cx="${x + 2}" cy="${y - 22}" r="7"/></g>`;
+}
+
+function castleRoof() {
+  const merlons = [72, 98, 124, 150, 176, 202, 228].map((x) => `
+    <rect x="${x}" y="36" width="18" height="16" style="fill:var(--wall)"/>
+    <rect x="${x - 1}" y="33" width="20" height="5" rx="2.5" fill="#fbf6ec"/>`).join('');
+  const tower = (x, dir) => `
+    <rect x="${x}" y="40" width="54" height="80" style="fill:var(--wall)"/>
+    <path d="M${x} 60h54M${x} 80h54M${x} 100h54M${x + 18} 40v20M${x + 36} 60v20M${x + 18} 80v20M${x + 36} 100v16"
+      stroke="rgba(0,0,0,.1)" stroke-width="1.4"/>
+    <path d="M${x - 8} 44L${x + 27} -8L${x + 62} 44z" style="fill:var(--roof)"/>
+    <path d="M${x - 1} 40L${x + 27} -1L${x + 55} 40" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.6" stroke-dasharray="4 4"/>
+    <path d="M${x + 19} 4L${x + 27} -8L${x + 35} 4c-3 3-5 1-8 3s-5 0-8-3z" fill="#fbf6ec"/>
+    <line x1="${x + 27}" y1="-8" x2="${x + 27}" y2="-24" stroke="${K}" stroke-width="1.6"/>
+    <path d="M${x + 27} -24l${dir * 16} 5l${-dir * 16} 5z" style="fill:var(--accent)"/>
+    ${archWindow(x + 27, 58, 'rgba(0,0,0,.14)')}`;
+  return `
+    <rect x="68" y="50" width="184" height="70" style="fill:var(--wall)"/>
+    <path d="M68 70h184M68 90h184M90 50v20M130 50v20M170 50v20M210 50v20M110 70v20M150 70v20M190 70v20M230 70v20M90 90v26M130 90v26M190 90v26M230 90v26"
+      stroke="rgba(0,0,0,.08)" stroke-width="1.4"/>
+    ${merlons}
+    <path d="M76 56c14 10 28 10 42 0s28-10 42 0 28 10 42 0 28-10 42 0" fill="none" stroke="${G}" stroke-width="4" stroke-linecap="round"/>
+    <g fill="${R}"><circle cx="97" cy="62" r="2.6"/><circle cx="139" cy="51" r="2.6"/><circle cx="181" cy="62" r="2.6"/><circle cx="223" cy="51" r="2.6"/></g>
+    ${archWindow(108, 70, 'rgba(0,0,0,.14)')}
+    ${archWindow(212, 70, 'rgba(0,0,0,.14)')}
+    <g transform="translate(160 90)">
+      <circle r="17" style="fill:var(--roof)"/>
+      <circle r="17" fill="none" stroke="#fbf6ec" stroke-width="1.4" stroke-dasharray="3 3"/>
+      <path d="M0-11l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#f6cf6b"/>
+    </g>
+    ${tower(14, -1)}
+    ${tower(252, 1)}
+    ${eaves()}`;
+}
+
+function gingerbreadRoof(smoke) {
+  const stripes = Array.from({ length: 6 }, (_, i) =>
+    `<rect x="226" y="${16 + i * 8}" width="24" height="8" fill="${i % 2 ? '#fff' : R}"/>`).join('');
+  const gumdrops = [74, 98, 122, 146, 170, 194, 218, 242].map((x, i) =>
+    `<path d="M${x - 8} 41a8 9 0 0 1 16 0z" fill="${[R, '#5f8f5a', Y, P][i % 4]}"/><circle cx="${x - 2}" cy="36" r="1.2" fill="#fff" opacity=".8"/>`).join('');
+  const dots = [[84, 74, R], [124, 60, Y], [150, 104, '#5f8f5a'], [196, 58, R], [244, 76, Y], [64, 104, '#5f8f5a'], [262, 102, R], [182, 106, Y]]
+    .map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="4" fill="${c}"/><circle cx="${x - 1.2}" cy="${y - 1.2}" r="1.2" fill="#fff" opacity=".7"/>`).join('');
+  const icing = Array.from({ length: 18 }, (_, i) => {
+    const x = 24 + i * 16;
+    const drip = i % 3 === 1 ? `<rect x="${x - 2.5}" y="112" width="5" height="${9 + (i % 2) * 5}" rx="2.5" fill="#fff"/>` : '';
+    return `<circle cx="${x}" cy="113" r="8" fill="#fff"/>${drip}`;
+  }).join('');
+  const wedges = Array.from({ length: 6 }, (_, k) => {
+    const a = (k * 60 * Math.PI) / 180;
+    const b = ((k * 60 + 30) * Math.PI) / 180;
+    const p = (t) => `${(15 * Math.cos(t)).toFixed(2)} ${(15 * Math.sin(t)).toFixed(2)}`;
+    return `<path d="M0 0L${p(a)}A15 15 0 0 1 ${p(b)}z" fill="${R}"/>`;
+  }).join('');
+  return `
+    <g class="chimney">
+      ${stripes}
+      <rect x="221" y="10" width="34" height="10" rx="5" fill="#fff"/>
+      ${smoke ? smokePuffs(238, 2) : ''}
+    </g>
+    <path d="M16 118L64 40h192l48 78z" style="fill:var(--roof)"/>
+    <path d="M58 46c6 8 12 8 18 0 6 8 12 8 18 0 6 8 12 8 18 0 6 8 12 8 18 0 6 8 12 8 18 0 6 8 12 8 18 0 6 8 12 8 18 0 6 8 12 8 18 0 6 8 12 8 18 0 6 8 12 8 18 0 6 8 12 8 18 0l2-6H56z" fill="#fff"/>
+    ${dots}
+    ${gumdrops}
+    ${archWindow(100, 70, '#fff', '#fff')}
+    ${archWindow(220, 70, '#fff', '#fff')}
+    <g transform="translate(160 84)">
+      <circle r="17" fill="#fff"/>
+      ${wedges}
+      <circle r="15" fill="none" stroke="#fff" stroke-width="1"/>
+      <circle r="3" fill="#fff"/>
+    </g>
+    ${eaves()}
+    ${icing}`;
+}
+
+function cabinRoof(smoke) {
+  const logs = [];
+  for (let y = 42; y <= 112; y += 10) {
+    const half = ((y - 30) * 90) / 88;
+    logs.push(`M${(160 - half).toFixed(1)} ${y}H${(160 + half).toFixed(1)}`);
+  }
+  return `
+    <g class="chimney">
+      <rect x="228" y="4" width="26" height="74" fill="#9a948a"/>
+      <g fill="#857f76"><rect x="231" y="10" width="10" height="7" rx="2"/><rect x="243" y="20" width="8" height="7" rx="2"/><rect x="232" y="30" width="9" height="7" rx="2"/><rect x="242" y="42" width="9" height="7" rx="2"/><rect x="231" y="52" width="10" height="7" rx="2"/></g>
+      <rect x="224" y="0" width="34" height="8" rx="3" fill="#fbf6ec"/>
+      ${smoke ? smokePuffs(240, -8) : ''}
+    </g>
+    <path d="M22 118L160 -14l138 132z" style="fill:var(--roof)"/>
+    <path d="M38 112L160 -2l122 114" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.6" stroke-dasharray="4 4"/>
+    <path d="M22 118L160 -14l138 132" fill="none" stroke="#fbf6ec" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M70 118L160 30l90 88z" style="fill:var(--face, var(--wall))"/>
+    <path d="${logs.join('')}" stroke="rgba(0,0,0,.28)" stroke-width="1.6"/>
+    <g transform="translate(160 72)">
+      <circle r="17" style="fill:var(--wall)"/>
+      <circle r="13" fill="#f6cf6b" class="glow"/>
+      <path d="M0-13v26M-13 0h26" stroke-width="2.2" style="stroke:var(--roof)"/>
+    </g>
+    <path d="M118 104c14 8 28 8 42 0s28-8 42 0" fill="none" stroke="${G}" stroke-width="4" stroke-linecap="round"/>
+    <g fill="${R}"><circle cx="132" cy="108" r="2.6"/><circle cx="160" cy="104" r="2.6"/><circle cx="188" cy="108" r="2.6"/></g>
+    ${eaves()}`;
+}
+
+const ROOFS = { cottage: cottageRoof, castle: castleRoof, gingerbread: gingerbreadRoof, cabin: cabinRoof };
+export const SHAPE_IDS = Object.keys(ROOFS);
+
+// The roof of a house, by shape id from src/catalog.js → SHAPES.
+export function roofArt(shape = 'cottage', { smoke = true } = {}) {
+  return svg((ROOFS[shape] ?? cottageRoof)(smoke), '0 -26 320 152');
 }
 
 // ---------- little guests (easter eggs) ----------

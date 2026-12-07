@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { houseYear, isUnlocked, countdown, daysLeft, waitText } from '../src/calendar.js';
+import { houseYear, isUnlocked, countdown, daysLeft, waitText, formatShortDate, formatLongDate } from '../src/calendar.js';
 
 test('a house made before Christmas counts down to this year', () => {
   assert.equal(houseYear(new Date(2026, 11, 6)), 2026);
@@ -27,7 +27,13 @@ test('countdown is all zero once unlocked', () => {
 
 test('the toast text matches the countdown', () => {
   assert.equal(daysLeft(2026, new Date(2026, 11, 6, 17)), 18);
-  assert.equal(waitText(2026, new Date(2026, 11, 6, 17)), '还有 18 天');
-  assert.equal(waitText(2026, new Date(2026, 11, 24, 12)), '今晚零点就能拆啦');
-  assert.equal(waitText(2026, new Date(2026, 11, 25, 1)), '圣诞节到啦');
+  assert.equal(waitText(2026, new Date(2026, 11, 6, 17)), '18 days to go');
+  assert.equal(waitText(2026, new Date(2026, 11, 23, 12)), '1 day to go');
+  assert.equal(waitText(2026, new Date(2026, 11, 24, 12)), 'Opens at midnight tonight');
+  assert.equal(waitText(2026, new Date(2026, 11, 25, 1)), "It's Christmas!");
+});
+
+test('dates are written the English way', () => {
+  assert.equal(formatShortDate(new Date(2026, 11, 6)), 'Dec 6');
+  assert.equal(formatLongDate(new Date(2026, 0, 31)), 'Jan 31, 2026');
 });
