@@ -458,3 +458,66 @@ svg { display: block; width: 100%; height: 100%; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- the Christmas village (finale intro, src/village.js) ---------- */
+.village {
+  position: fixed; inset: 0; z-index: 40; overflow: hidden; color: #fff8ea;
+  background: linear-gradient(#050c1c 0%, #0c1f40 30%, #23426e 44%, #36598a 52%);
+}
+/* fade in from the dark, so the page underneath never shows through */
+.village::after {
+  content: ''; position: absolute; inset: 0; z-index: 3; background: #050c1c; pointer-events: none;
+  animation: village-dark 2.6s ease forwards;
+}
+@keyframes village-dark { to { opacity: 0; } }
+.village.leaving { opacity: 0; transition: opacity .9s ease; }
+.aurora {
+  position: absolute; left: -35%; right: -35%; top: -4%; height: 50%; pointer-events: none;
+  filter: blur(24px); mix-blend-mode: screen; opacity: 1;
+  animation: aurora 14s ease-in-out infinite alternate;
+}
+.aurora.a1 {
+  background:
+    radial-gradient(55% 32% at 32% 48%, rgba(110, 255, 190, .62), transparent 70%),
+    radial-gradient(40% 26% at 72% 34%, rgba(90, 200, 255, .32), transparent 70%);
+}
+.aurora.a2 {
+  background:
+    radial-gradient(50% 34% at 66% 52%, rgba(185, 115, 255, .65), transparent 70%),
+    radial-gradient(38% 24% at 18% 26%, rgba(255, 140, 215, .28), transparent 70%);
+  animation-duration: 19s; animation-delay: -7s;
+}
+@keyframes aurora {
+  0% { transform: translateX(-7%) skewX(-10deg) scaleY(.9); }
+  100% { transform: translateX(7%) skewX(10deg) scaleY(1.2); }
+}
+.village-land { position: absolute; left: 0; top: 38%; width: 100%; height: 62%; }
+.village-sky { position: absolute; inset: 0; width: 100%; height: 100%; }
+.village-skip {
+  position: absolute; top: calc(14px + env(safe-area-inset-top)); right: 16px; z-index: 2;
+  border: 1px solid rgba(255, 248, 234, .4); background: rgba(5, 12, 28, .25); color: #fff8ea;
+  border-radius: 999px; padding: 5px 14px; font-size: 13px; opacity: .75;
+}
+.village-words {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; text-align: center;
+  padding: 60px 26px calc(26px + env(safe-area-inset-bottom));
+  background: linear-gradient(rgba(8, 20, 44, 0), rgba(8, 20, 44, .5) 40%, rgba(8, 20, 44, .72));
+}
+.village-title {
+  margin: 0 0 10px; font-family: var(--hand); font-weight: 700; font-size: clamp(36px, 10vw, 56px); line-height: 1;
+  text-shadow: 0 0 18px rgba(255, 214, 140, .85), 0 0 4px rgba(255, 214, 140, .6);
+  opacity: 0; animation: village-rise 1.8s ease 2.2s forwards;
+}
+.village-note p {
+  max-width: 28em; margin: 0 auto 8px; font-family: var(--serif); font-style: italic; font-size: 18px; line-height: 1.4;
+  text-shadow: 0 1px 10px rgba(5, 12, 28, .9);
+  opacity: 0; animation: village-rise 1.5s ease forwards; animation-delay: calc(3.4s + var(--d) * 1.4s);
+}
+.village-go {
+  margin-top: 10px; width: 240px;
+  opacity: 0; animation: village-rise 1s ease forwards; animation-delay: calc(3.6s + var(--n) * 1.4s);
+}
+@keyframes village-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.village.still .aurora, .village.still::after { animation: none; }
+.village.still::after { opacity: 0; }
+.village.still .village-title, .village.still .village-note p, .village.still .village-go { animation: none; opacity: 1; }

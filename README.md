@@ -7,7 +7,7 @@ A little Christmas advent house your friends fill for you. The app is in English
 3. **Friends hide a gift.** Each friend picks a slot, chooses a card for the door (9 painted scenes, watercolor or ink & wash, 4 frame colors), picks a gift from the shelf (48 gifts on 6 "vibe" shelves: Soft & Cozy, Sweet & Cute, On the Go, Dreamy & Artsy, Little Luxuries, Snow Adventurer), and writes a letter. They can sign it or stay anonymous, and can attach a photo.
 4. **Wait.** Until Christmas you only see the covers. Nobody can read the letters, you included.
 5. **Christmas.** On Dec 25 the box seals (no more gifts) and you open the slots one by one: each opens like a little door and shows the gift and the letter.
-6. **Easter eggs.** A gnome climbs onto the roof once 5 gifts are in. A cat sits on the doorstep on Christmas. When every gift is open, Santa leaves you a ticket to "The Christmas Finale", a page that sums up your year.
+6. **Easter eggs.** A gnome climbs onto the roof once 5 gifts are in. A cat sits on the doorstep on Christmas. When every gift is open, Santa leaves you a ticket to "The Christmas Finale". It starts in a little snowy village under the northern lights, with a tree made of spinning light (one ornament per gift) and a warm note, then Santa's letter sums up your year.
 
 Other features: 4 house styles (Cottage, Castle, Gingerbread House, Log Cabin) and 4 colors (Pine, Sage, Berry, Cocoa) that mix freely and can be changed any time under **Customize**, a journal of when gifts arrived (names show only after Christmas), and gentle snow. It's a mobile web app: on iPhone, Share → Add to Home Screen makes it look like an app.
 
@@ -71,6 +71,7 @@ That needs Node from nodejs.org. Without Node, start the server and open http://
 - `index.html`, `styles.css`: the page and the cozy felt-and-paper look.
 - `src/app.js`: screens, the gift flow, opening gifts, easter eggs, the demo panel.
 - `src/art.js`: hand-drawn SVG for gifts, the 4 roofs, gnome, cat and Santa.
+- `src/village.js`: the animated Christmas village at the start of the finale (canvas lights, SVG land, CSS aurora).
 - `src/cards.js`: the door cards: 9 painted scenes in two styles, plus their frames.
 - `src/catalog.js`: colors, house styles, cover colors, patterns and gifts you can pick.
 - `src/calendar.js`: countdown and "is it Christmas yet" (no DOM, tested).

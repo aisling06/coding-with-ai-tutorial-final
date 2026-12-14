@@ -10,6 +10,7 @@ import { coverCard } from './cards.js';
 import { store, ownerToken, saveOwnerToken, myHouseIds, forgetOwnerToken } from './store/index.js';
 import { now, demoDate, pretendItIs, setDemoDate } from './clock.js';
 import { compressPhoto } from './photo.js';
+import { openVillage } from './village.js';
 
 const app = document.getElementById('app');
 const sheet = document.getElementById('sheet');
@@ -93,6 +94,8 @@ function shapePicker(selected, asButtons = false) {
 // ---------- routing ----------
 async function route() {
   closeSheet();
+  document.querySelector('.village')?.remove();
+  document.body.style.overflow = '';
   const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   if (parts[0] === 'h' && parts[1]) {
     await loadHouse(parts[1]);
@@ -542,8 +545,17 @@ function renderFinale() {
       </div>
       ${s.names.length ? `<div class="names">${s.names.map((n) => `<span>${esc(n)}</span>`).join('')}${s.secret ? `<span>Secret friend ×${s.secret}</span>` : ''}</div>` : ''}
       <div class="collage">${state.gifts.map((g) => `<span>${giftArt(g.giftId)}</span>`).join('')}</div>
+      <button class="link" data-action="village">✦ Visit the Christmas village again</button>
       <a class="btn primary" href="#/h/${esc(h.id)}">Back to my house</a>
     </main>`;
+  showVillage();
+}
+
+// The finale starts in a little snowy village; its button fades it away to reveal Santa's letter.
+function showVillage() {
+  if (document.querySelector('.village')) return;
+  window.scrollTo(0, 0);
+  openVillage({ name: state.house.ownerName, gifts: state.gifts.length, esc });
 }
 
 // ---------- demo panel ----------
@@ -617,6 +629,7 @@ document.addEventListener('click', async (e) => {
   if (a === 'share') return showShare();
   if (a === 'customize') return showCustomize();
   if (a === 'ticket') return showTicket();
+  if (a === 'village') return showVillage();
   if (a === 'gnome') return say(gnomeLine(), 'from-roof');
   if (a === 'cat') return say('Meow~ I kept your gifts safe', 'from-door');
 
