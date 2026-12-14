@@ -170,6 +170,271 @@ const GIFT_ART = {
     <circle cx="40" cy="22" r="7" fill="${P}"/><circle cx="40" cy="22" r="2.5" fill="${C}"/>
     <circle cx="32" cy="14" r="6" fill="${Y}"/><circle cx="32" cy="14" r="2.2" fill="${W}"/>
     <path d="M17 30c3-2 5-1 6 1M47 30c-3-2-5-1-6 1" fill="${GL}" stroke="${GL}" stroke-width="3" stroke-linecap="round"/>`,
+  // ----- Soft & Cozy -----
+  teaset: `
+    <path d="M46 30c6-1 9 3 7 8-1.5 4-6 6-10 6" fill="none" stroke="${GL}" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M14 32l-7-5c-2-1-3 1-2 2l6 8" fill="${GL}"/>
+    <ellipse cx="29" cy="40" rx="18" ry="15" fill="${GL}"/>
+    <path d="M14 40c5 3 25 3 30 0" ${ST}/>
+    <ellipse cx="29" cy="26" rx="11" ry="3.5" fill="${C}"/>
+    <circle cx="29" cy="21.5" r="3" fill="${R}"/>
+    <circle cx="23" cy="44" r="2.2" fill="${C}"/><circle cx="29" cy="46" r="2.2" fill="${P}"/><circle cx="35" cy="44" r="2.2" fill="${C}"/>
+    <rect x="44" y="50" width="14" height="8" rx="2" fill="${C}"/>
+    <path d="M51 50v-7" stroke="${K}" stroke-width="1"/><rect x="48" y="40" width="6" height="5" rx="1" fill="${Y}"/>`,
+  slippers: `
+    <path d="M8 40c0-9 6-16 13-16s11 7 11 16v8c0 4-3 6-7 6H15c-4 0-7-2-7-6z" fill="${P}"/>
+    <path d="M32 40c0-9 6-16 13-16s11 7 11 16v8c0 4-3 6-7 6H39c-4 0-7-2-7-6z" fill="${P}"/>
+    <path d="M9 38c3-6 20-6 22 0v4c-5-3-17-3-22 0zM33 38c3-6 20-6 22 0v4c-5-3-17-3-22 0z" fill="${C}"/>
+    <circle cx="20" cy="31" r="4" fill="#fff"/><circle cx="44" cy="31" r="4" fill="#fff"/>
+    <path d="M11 50h18M35 50h18" ${ST}/>
+    <circle cx="16" cy="29" r="2.2" fill="${C}"/><circle cx="24" cy="29" r="2.2" fill="${C}"/><circle cx="40" cy="29" r="2.2" fill="${C}"/><circle cx="48" cy="29" r="2.2" fill="${C}"/>`,
+
+  // ----- Sweet & Cute -----
+  bunny: `
+    <ellipse cx="24" cy="15" rx="5" ry="12" fill="${C}" transform="rotate(-12 24 15)"/>
+    <ellipse cx="40" cy="15" rx="5" ry="12" fill="${C}" transform="rotate(12 40 15)"/>
+    <ellipse cx="24" cy="16" rx="2.2" ry="8" fill="${P}" transform="rotate(-12 24 16)"/>
+    <ellipse cx="40" cy="16" rx="2.2" ry="8" fill="${P}" transform="rotate(12 40 16)"/>
+    <ellipse cx="32" cy="48" rx="14" ry="11" fill="${C}"/>
+    <circle cx="32" cy="31" r="12" fill="${C}"/>
+    <circle cx="27.5" cy="30" r="1.6" fill="${K}"/><circle cx="36.5" cy="30" r="1.6" fill="${K}"/>
+    <ellipse cx="24.5" cy="34" rx="2.2" ry="1.3" fill="${P}"/><ellipse cx="39.5" cy="34" rx="2.2" ry="1.3" fill="${P}"/>
+    <path d="M30.5 33.5l1.5 1.3 1.5-1.3" fill="none" stroke="${K}" stroke-width="1.1" stroke-linecap="round"/>
+    <path d="M24 41l8 3 8-3-2 5-6-1-6 1z" fill="${R}"/>
+    <ellipse cx="32" cy="50" rx="7" ry="5.5" fill="none" stroke="${C2}" stroke-width="1.2" stroke-dasharray="2 2"/>`,
+  catmug: `
+    <path d="M44 30h4a7 7 0 0 1 0 14h-4" fill="none" stroke="${C}" stroke-width="4.5"/>
+    <path d="M14 22l4-8 5 7M37 21l5-7 4 8" fill="${C}"/>
+    <path d="M17 19l1.5-3 2 2.6M40 18.5l2-2.6 1.4 3" fill="${P}"/>
+    <rect x="13" y="20" width="34" height="35" rx="8" fill="${C}"/>
+    <path d="M16.5 24h27v24a4.5 4.5 0 0 1-4.5 4.5H21a4.5 4.5 0 0 1-4.5-4.5z" fill="none" stroke="${C2}" stroke-width="1.3" stroke-dasharray="2.2 2"/>
+    <path d="M22 34c1.5-2 3.5-2 5 0M33 34c1.5-2 3.5-2 5 0" fill="none" stroke="${K}" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M28.5 38l1.5 1.3 1.5-1.3" fill="none" stroke="${K}" stroke-width="1.2" stroke-linecap="round"/>
+    <ellipse cx="22" cy="40" rx="2.4" ry="1.4" fill="${P}"/><ellipse cx="38" cy="40" rx="2.4" ry="1.4" fill="${P}"/>
+    <path d="M14 38l-6-1M14 41l-6 1M46 38l6-1" stroke="${C2}" stroke-width="1" stroke-linecap="round"/>`,
+  bow: `
+    <path d="M32 30c-6-9-20-12-22-4s10 12 22 4z" fill="${R}"/>
+    <path d="M32 30c6-9 20-12 22-4s-10 12-22 4z" fill="${R}"/>
+    <path d="M14 27c2-3 9-1 15 3M50 27c-2-3-9-1-15 3" ${ST}/>
+    <path d="M29 32l-7 14 5-2 2 5 5-15zM35 32l7 14-5-2-2 5-5-15z" fill="${RD}"/>
+    <rect x="28" y="25" width="8" height="10" rx="3" fill="${RD}"/>
+    <circle cx="32" cy="30" r="1.6" fill="${Y}"/>
+    <path d="M22 54c2-3 6-3 8 0" fill="none" stroke="${P}" stroke-width="3" stroke-linecap="round"/>
+    <path d="M34 54c2-3 6-3 8 0" fill="none" stroke="${P}" stroke-width="3" stroke-linecap="round"/>`,
+  charm: `
+    <circle cx="32" cy="9" r="5" fill="none" stroke="${Y}" stroke-width="2.5"/>
+    <path d="M32 14v6" stroke="${Y}" stroke-width="2"/>
+    <circle cx="32" cy="22" r="2" fill="${Y}"/>
+    <path d="M32 26l7 9-7 9-7-9z" fill="${P}"/>
+    <circle cx="32" cy="44" r="10" fill="${C}"/>
+    <path d="M26 37l-2-5 5 3M38 37l2-5-5 3" fill="${C}"/>
+    <circle cx="28.5" cy="44" r="1.4" fill="${K}"/><circle cx="35.5" cy="44" r="1.4" fill="${K}"/>
+    <ellipse cx="32" cy="47.5" rx="1.4" ry="1" fill="${R}"/>
+    <path d="M23 47h-5M41 47h5" stroke="${C2}" stroke-width="1"/>
+    <path d="M22 56c4-2 16-2 20 0" fill="none" stroke="${P}" stroke-width="1.3" stroke-dasharray="2.2 2" stroke-linecap="round"/>
+    <path d="M14 30l2 2M50 30l-2 2M12 40h3M52 40h-3" stroke="${Y}" stroke-width="1.6" stroke-linecap="round"/>`,
+  stickers: `
+    <rect x="12" y="8" width="40" height="49" rx="4" fill="${C}"/>
+    <rect x="15.5" y="11.5" width="33" height="42" rx="2.5" fill="none" stroke="${C2}" stroke-width="1.3" stroke-dasharray="2.2 2"/>
+    <path d="M24 15l2 4 4.4.6-3.2 3 .8 4.4-4-2.1-4 2.1.8-4.4-3.2-3 4.4-.6z" fill="${Y}"/>
+    <path d="M41 17c0-2.6 4-2.6 4 0 0-2.6 4-2.6 4 0 0 3-4 5.5-4 5.5s-4-2.5-4-5.5z" fill="${R}" transform="translate(-5 0)"/>
+    <circle cx="24" cy="36" r="5" fill="${GL}"/><path d="M24 31v-3" stroke="${G}" stroke-width="1.4"/>
+    <path d="M36 30l5 9h-10z" fill="${G}"/><rect x="35" y="39" width="2" height="2.5" fill="${W}"/>
+    <path d="M18 47c2-4 8-4 10 0z" fill="${P}"/><circle cx="21" cy="46" r=".8" fill="${K}"/>
+    <path d="M38 44v8M34 48h8M35 45l6 6M41 45l-6 6" stroke="#9fbccc" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M52 50l-6 7h6z" fill="${C2}"/>`,
+  macarons: `
+    <rect x="9" y="38" width="46" height="18" rx="4" fill="${C}"/>
+    <path d="M12.5 41.5h39v11h-39z" fill="none" stroke="${C2}" stroke-width="1.3" stroke-dasharray="2.2 2"/>
+    <path d="M9 44h46" stroke="${R}" stroke-width="3"/>
+    <g><ellipse cx="20" cy="22" rx="10" ry="5" fill="${P}"/><rect x="10" y="22" width="20" height="3" fill="${C}"/><ellipse cx="20" cy="26" rx="10" ry="4.5" fill="${P}"/></g>
+    <g><ellipse cx="44" cy="22" rx="10" ry="5" fill="${GL}"/><rect x="34" y="22" width="20" height="3" fill="${C}"/><ellipse cx="44" cy="26" rx="10" ry="4.5" fill="${GL}"/></g>
+    <g><ellipse cx="32" cy="32" rx="10" ry="5" fill="${Y}"/><rect x="22" y="32" width="20" height="3" fill="${W}"/><ellipse cx="32" cy="36" rx="10" ry="4.5" fill="${Y}"/></g>
+    <path d="M14 20c3-2 7-2 9-1M38 20c3-2 7-2 9-1" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".6"/>`,
+
+  // ----- On the Go -----
+  briefcase: `
+    <path d="M24 20v-5a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v5" fill="none" stroke="${W}" stroke-width="3.5"/>
+    <rect x="8" y="20" width="48" height="34" rx="6" fill="${WL}"/>
+    <rect x="11.5" y="23.5" width="41" height="27" rx="3.5" ${ST}/>
+    <path d="M8 32c10 4 38 4 48 0" fill="none" stroke="${W}" stroke-width="2"/>
+    <rect x="28" y="30" width="8" height="7" rx="1.5" fill="${Y}"/>
+    <circle cx="32" cy="33.5" r="1.1" fill="${W}"/>
+    <path d="M16 20v34M48 20v34" stroke="${W}" stroke-width="1.6" opacity=".7"/>`,
+  thermos: `
+    <rect x="20" y="8" width="24" height="9" rx="3" fill="${K}"/>
+    <rect x="27" y="10" width="10" height="3" rx="1.5" fill="#5a4a40"/>
+    <path d="M19 17h26l-2 37a4 4 0 0 1-4 4H25a4 4 0 0 1-4-4z" fill="${G}"/>
+    <path d="M20 27h24l-.8 15H20.8z" fill="${C}"/>
+    <path d="M27 34.5c0-2 3-2 5 0 2-2 5-2 5 0" fill="none" stroke="${W}" stroke-width="1.4"/>
+    <path d="M30 31c-1-1.5 1-2 0-3.5M34 31c-1-1.5 1-2 0-3.5" fill="none" stroke="${C2}" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M23 47h18" ${ST}/>
+    <path d="M23 20v6" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".4"/>`,
+  planner: `
+    <rect x="13" y="9" width="38" height="47" rx="4" fill="${G}"/>
+    <rect x="16.5" y="12.5" width="31" height="40" rx="2.5" ${ST}/>
+    <path d="M44 9h4v20l-2-2-2 2z" fill="${R}"/>
+    <rect x="22" y="19" width="20" height="10" rx="1.5" fill="${C}"/>
+    <path d="M25 23h14M25 26h9" stroke="${G}" stroke-width="1.2" stroke-linecap="round"/>
+    <g fill="${C}" opacity=".8"><rect x="22" y="34" width="4" height="4" rx="1"/><rect x="28" y="34" width="4" height="4" rx="1"/><rect x="34" y="34" width="4" height="4" rx="1"/><rect x="22" y="40" width="4" height="4" rx="1"/><rect x="28" y="40" width="4" height="4" rx="1"/></g>
+    <rect x="34" y="40" width="4" height="4" rx="1" fill="${Y}"/>
+    <path d="M51 14v40" stroke="${C2}" stroke-width="2" stroke-dasharray="3 3"/>`,
+  umbrella: `
+    <path d="M8 32a24 22 0 0 1 48 0c-2.5-2.5-5.5-2.5-8 0-2.5-2.5-5.5-2.5-8 0-2.5-2.5-5.5-2.5-8 0-2.5-2.5-5.5-2.5-8 0-2.5-2.5-5.5-2.5-8 0-2.5-2.5-5.5-2.5-8 0z" fill="${R}"/>
+    <path d="M24 32c0-10 3-18 8-22M40 32c0-10-3-18-8-22" fill="none" stroke="${RD}" stroke-width="1.4"/>
+    <path d="M13 27a19 17 0 0 1 38 0" ${ST}/>
+    <circle cx="32" cy="9" r="2" fill="${Y}"/>
+    <path d="M32 32v18a5 5 0 0 1-10 0" fill="none" stroke="${W}" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="16" cy="20" r="1.6" fill="${C}"/><circle cx="47" cy="22" r="1.6" fill="${C}"/><circle cx="32" cy="18" r="1.6" fill="${C}"/>`,
+  watch: `
+    <rect x="24" y="5" width="16" height="16" rx="3" fill="${W}"/>
+    <rect x="24" y="43" width="16" height="16" rx="3" fill="${W}"/>
+    <path d="M27 9v8M37 9v8M27 47v8M37 47v8" fill="none" stroke="${C2}" stroke-width="1.3" stroke-dasharray="2.2 2" stroke-linecap="round"/>
+    <circle cx="32" cy="32" r="15" fill="${Y}"/>
+    <circle cx="32" cy="32" r="12" fill="${C}"/>
+    <g stroke="${K}" stroke-width="1.4" stroke-linecap="round"><path d="M32 22v2M32 40v2M22 32h2M40 32h2"/></g>
+    <path d="M32 32V25M32 32l5 3" stroke="${K}" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="32" cy="32" r="1.6" fill="${R}"/>
+    <rect x="47" y="30" width="3" height="4" rx="1" fill="${Y}"/>`,
+  powerbank: `
+    <rect x="16" y="10" width="32" height="46" rx="7" fill="${GL}"/>
+    <rect x="19.5" y="13.5" width="25" height="39" rx="4.5" ${ST}/>
+    <path d="M34 20l-8 14h6l-3 12 9-15h-6l3-11z" fill="${Y}"/>
+    <g fill="${C}"><circle cx="26" cy="51" r="1.3"/><circle cx="30" cy="51" r="1.3"/><circle cx="34" cy="51" r="1.3"/><circle cx="38" cy="51" r="1.3" opacity=".4"/></g>
+    <rect x="28" y="6" width="8" height="5" rx="1.5" fill="${K}"/>
+    <path d="M32 6c0-4 8-3 12-1" fill="none" stroke="${K}" stroke-width="1.8" stroke-linecap="round"/>`,
+
+  // ----- Dreamy & Artsy -----
+  sketchbook: `
+    <rect x="12" y="10" width="38" height="46" rx="3" fill="${C}"/>
+    <rect x="12" y="10" width="38" height="46" rx="3" fill="none" stroke="${C2}" stroke-width="1.5"/>
+    <g fill="none" stroke="${K}" stroke-width="1.5" stroke-linecap="round"><path d="M14 8v5M20 8v5M26 8v5M32 8v5M38 8v5M44 8v5"/></g>
+    <path d="M18 42l7-11 5 7 4-5 8 9z" fill="${GL}"/>
+    <circle cx="38" cy="24" r="4" fill="${Y}"/>
+    <path d="M17 46h28" stroke="${C2}" stroke-width="1.3" stroke-dasharray="2.2 2"/>
+    <path d="M46 26l9 22-2.5 4-1.5-4.5-9-22z" fill="${R}"/>
+    <path d="M51.5 47.5l1.4 4.5" stroke="${K}" stroke-width="1.4"/>
+    <path d="M43 23.5l3-1 1 2.5" fill="${C2}"/>`,
+  paints: `
+    <rect x="8" y="18" width="48" height="30" rx="5" fill="${K}"/>
+    <rect x="11" y="21" width="42" height="24" rx="3" fill="${C}"/>
+    <g><rect x="14" y="24" width="7" height="8" rx="2" fill="${R}"/><rect x="23" y="24" width="7" height="8" rx="2" fill="${Y}"/><rect x="32" y="24" width="7" height="8" rx="2" fill="${G}"/><rect x="41" y="24" width="7" height="8" rx="2" fill="#7f9bb3"/>
+    <rect x="14" y="34" width="7" height="8" rx="2" fill="${P}"/><rect x="23" y="34" width="7" height="8" rx="2" fill="${W}"/><rect x="32" y="34" width="7" height="8" rx="2" fill="${GL}"/><rect x="41" y="34" width="7" height="8" rx="2" fill="#9b6fa0"/></g>
+    <path d="M14 51l28 6" stroke="${WL}" stroke-width="3" stroke-linecap="round"/>
+    <path d="M42 57l6 1.5c2 .5 3-1.5 1.5-3l-6-1.5z" fill="${K}"/>
+    <path d="M10 14c4-2 8 2 12 0s8 2 12 0" fill="none" stroke="#7f9bb3" stroke-width="2" stroke-linecap="round" opacity=".7"/>`,
+  pen: `
+    <rect x="10" y="38" width="22" height="18" rx="3" fill="${C}"/>
+    <path d="M13 44h16M13 48h12M13 52h14" stroke="${C2}" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M20 26c-5 4-6 10-2 12" fill="none" stroke="#4a6a8a" stroke-width="1.6" stroke-linecap="round"/>
+    <g transform="rotate(40 40 30)">
+      <rect x="35" y="4" width="10" height="30" rx="4" fill="${G}"/>
+      <rect x="35" y="24" width="10" height="3" fill="${Y}"/>
+      <path d="M45 8v14" stroke="${Y}" stroke-width="1.6"/>
+      <path d="M36 34h8l-4 14z" fill="${Y}"/>
+      <path d="M40 38v8" stroke="${K}" stroke-width=".9"/>
+      <circle cx="40" cy="38" r="1" fill="${K}"/>
+    </g>`,
+  puzzle: `
+    <rect x="9" y="16" width="46" height="36" rx="4" fill="${C}"/>
+    <rect x="12.5" y="19.5" width="39" height="29" rx="2" fill="#a8c3cf"/>
+    <path d="M12.5 40c8-6 14-6 20 0s14 3 19-1v9.5h-39z" fill="#fff"/>
+    <path d="M28 36l6-12 6 12z" fill="${G}"/>
+    <rect x="17" y="34" width="8" height="6" fill="${R}"/><path d="M16 34l5-4 5 4z" fill="${C}"/>
+    <path d="M32 19.5v8c-2-1-4 1-2 3s4 0 2-.5v19M12.5 34h8c-1 2 1 4 3 2s0-4-.5-2h28.5" fill="none" stroke="${C}" stroke-width="1.3" opacity=".8"/>
+    <path d="M44 50l6-2 3 5-2 5-6 1-3-4c2 0 3-2 2-3z" fill="${Y}"/>`,
+
+  // ----- Little Luxuries -----
+  earrings: `
+    <ellipse cx="32" cy="50" rx="22" ry="6" fill="${R}"/>
+    <path d="M14 48c6 3 30 3 36 0" ${ST}/>
+    <g fill="none" stroke="${Y}" stroke-width="1.8"><path d="M22 10c-3 0-3 5 0 6v6"/><path d="M42 10c-3 0-3 5 0 6v6"/></g>
+    <circle cx="22" cy="24" r="2" fill="${Y}"/><circle cx="42" cy="24" r="2" fill="${Y}"/>
+    <circle cx="22" cy="34" r="8" fill="#f4eee4"/><circle cx="42" cy="34" r="8" fill="#f4eee4"/>
+    <circle cx="22" cy="34" r="8" fill="none" stroke="${C2}" stroke-width="1"/><circle cx="42" cy="34" r="8" fill="none" stroke="${C2}" stroke-width="1"/>
+    <circle cx="19" cy="31" r="2.4" fill="#fff"/><circle cx="39" cy="31" r="2.4" fill="#fff"/>
+    <path d="M24 38a4 4 0 0 0 3-3M44 38a4 4 0 0 0 3-3" stroke="${P}" stroke-width="1.2" fill="none"/>`,
+  lipstick: `
+    <rect x="22" y="34" width="20" height="22" rx="3" fill="${K}"/>
+    <rect x="22" y="34" width="20" height="6" fill="${Y}"/>
+    <path d="M25 44v8" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".3"/>
+    <path d="M25 48h14" fill="none" stroke="${Y}" stroke-width="1.3" stroke-dasharray="2.2 2" stroke-linecap="round"/>
+    <rect x="25" y="24" width="14" height="11" fill="${Y}"/>
+    <path d="M26 24V14c0-3 4-7 12-8v18z" fill="${R}"/>
+    <path d="M29 22v-7" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".45"/>
+    <path d="M46 16c0-2.4 3.6-2.4 3.6 0 0-2.4 3.6-2.4 3.6 0 0 2.8-3.6 5-3.6 5s-3.6-2.2-3.6-5z" fill="${P}"/>`,
+  ring: `
+    <path d="M12 30a20 8 0 0 1 40 0v-6c0-6-9-12-20-12s-20 6-20 12z" fill="${RD}"/>
+    <rect x="12" y="30" width="40" height="22" rx="5" fill="${R}"/>
+    <ellipse cx="32" cy="30" rx="20" ry="6" fill="#5b1918"/>
+    <ellipse cx="32" cy="30" rx="15" ry="4" fill="${RD}"/>
+    <path d="M15 48h34" ${ST}/>
+    <circle cx="32" cy="26" r="7" fill="none" stroke="${Y}" stroke-width="2.6"/>
+    <path d="M32 13l4 4-4 5-4-5z" fill="#dfeef2" stroke="#fff" stroke-width=".8"/>
+    <path d="M24 12l-2-2M40 12l2-2M32 8v-3" stroke="${Y}" stroke-width="1.4" stroke-linecap="round"/>`,
+  handcream: `
+    <path d="M18 10h28l-3 34H21z" fill="${C}"/>
+    <path d="M18 10h28" stroke="${C2}" stroke-width="3"/>
+    <path d="M20.5 14h23" stroke="${C2}" stroke-width="1" stroke-dasharray="1.5 1.5"/>
+    <rect x="22" y="22" width="20" height="14" rx="2" fill="${P}"/>
+    <path d="M32 25c3 0 4 2 4 4-2 0-4-1-4-4zM32 25c-3 0-4 2-4 4 2 0 4-1 4-4z" fill="${G}"/>
+    <path d="M27 33h10" stroke="${C}" stroke-width="1.2" stroke-linecap="round"/>
+    <rect x="24" y="44" width="16" height="12" rx="3" fill="${P}"/>
+    <path d="M27 48v5" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".5"/>`,
+
+  // ----- Snow Adventurer -----
+  mittens: `
+    <path d="M10 22c0-8 5-12 10-12s9 4 9 10v6l3-3c2-2 5 0 4 2l-5 8v9H12V33c-1.5-4-2-7-2-11z" fill="${R}"/>
+    <path d="M34 22c0-8 5-12 10-12s9 4 9 10v6l3-3c2-2 5 0 4 2l-5 8v9H36V33c-1.5-4-2-7-2-11z" fill="${G}" transform="translate(-2 4)"/>
+    <rect x="11" y="42" width="20" height="9" rx="3" fill="${C}"/><rect x="33" y="46" width="20" height="9" rx="3" fill="${C}"/>
+    <path d="M14 46h14M36 50h14" stroke="${C2}" stroke-width="1.4" stroke-dasharray="2 1.5"/>
+    <path d="M16 22l2 2 2-2 2 2 2-2M40 26l2 2 2-2 2 2 2-2" fill="none" stroke="${C}" stroke-width="1.5"/>
+    <path d="M21 51c3 5 9 6 13 4" fill="none" stroke="${C2}" stroke-width="1.5"/>`,
+  skates: `
+    <path d="M14 10h14v22c0 3 2 4 5 5l6 2c4 1 5 4 5 7v2H14z" fill="${C}"/>
+    <path d="M17 14h8v19c0 4 3 6 6 7l5 2" fill="none" stroke="${C2}" stroke-width="1.3" stroke-dasharray="2.2 2" stroke-linecap="round"/>
+    <g stroke="${R}" stroke-width="1.8" stroke-linecap="round"><path d="M20 16h7M20 21h7M20 26h7"/></g>
+    <rect x="12" y="8" width="18" height="5" rx="2" fill="${R}"/>
+    <path d="M19 48v6M38 48v6" stroke="#a7b0b5" stroke-width="2.2"/>
+    <path d="M10 56h36c4 0 6-2 6-4" fill="none" stroke="#a7b0b5" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="44" cy="17" r="3" fill="#fff"/><circle cx="50" cy="23" r="2" fill="#fff"/><circle cx="52" cy="13" r="1.5" fill="#fff"/>`,
+  skis: `
+    <path d="M18 6c3 0 4 2 4 5v40c0 4-2 7-4 7s-4-3-4-7V11c0-3 1-5 4-5z" fill="${R}" transform="rotate(-10 18 32)"/>
+    <path d="M32 6c3 0 4 2 4 5v40c0 4-2 7-4 7s-4-3-4-7V11c0-3 1-5 4-5z" fill="${G}" transform="rotate(-10 32 32)"/>
+    <path d="M18 12v34M32 12v34" ${ST} transform="rotate(-10 25 32)"/>
+    <rect x="13" y="30" width="10" height="6" rx="1.5" fill="${K}" transform="rotate(-10 18 32)"/>
+    <rect x="27" y="30" width="10" height="6" rx="1.5" fill="${K}" transform="rotate(-10 32 32)"/>
+    <path d="M47 8v48M54 10v46" stroke="${C2}" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="47" cy="49" r="3.5" fill="none" stroke="${Y}" stroke-width="1.8"/><circle cx="54" cy="49" r="3.5" fill="none" stroke="${Y}" stroke-width="1.8"/>
+    <rect x="45" y="6" width="4" height="8" rx="1.5" fill="${K}"/><rect x="52" y="8" width="4" height="8" rx="1.5" fill="${K}"/>`,
+  lantern: `
+    <path d="M24 12a8 6 0 0 1 16 0" fill="none" stroke="${K}" stroke-width="2.2"/>
+    <path d="M20 16h24l-3 6H23z" fill="${G}"/>
+    <rect x="22" y="22" width="20" height="24" rx="3" fill="#f6dfa0"/>
+    <circle cx="32" cy="34" r="9" fill="${Y}" opacity=".55"/>
+    <path d="M32 28c3 4 3.5 6 1.5 8-.8.8-2.2.8-3 0-2-2-1.5-4 1.5-8z" fill="${R}"/>
+    <path d="M22 22v24M42 22v24M32 22v4M32 42v4" stroke="${G}" stroke-width="2"/>
+    <path d="M18 46h28l-2 8H20z" fill="${G}"/>
+    <path d="M21 50h22" ${ST}/>
+    <path d="M10 30l4 1M54 30l-4 1M12 20l4 3M52 20l-4 3" stroke="${Y}" stroke-width="1.6" stroke-linecap="round"/>`,
+  compass: `
+    <rect x="29" y="5" width="6" height="6" rx="2" fill="${Y}"/>
+    <circle cx="32" cy="35" r="22" fill="${Y}"/>
+    <circle cx="32" cy="35" r="18" fill="${C}"/>
+    <circle cx="32" cy="35" r="15" fill="none" stroke="${C2}" stroke-width="1.3" stroke-dasharray="2.2 2"/>
+    <path d="M32 19l5 16h-10z" fill="${R}"/><path d="M32 51l5-16h-10z" fill="${K}"/>
+    <circle cx="32" cy="35" r="2.2" fill="${Y}"/>
+    <text x="32" y="17.8" font-size="5" text-anchor="middle" font-family="serif" fill="${K}" font-weight="700">N</text>
+    <path d="M20 26c2-3 4-5 7-6" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".7"/>`,
+  backpack: `
+    <path d="M24 14v-3a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v3" fill="none" stroke="${W}" stroke-width="3"/>
+    <rect x="12" y="13" width="40" height="44" rx="10" fill="${G}"/>
+    <path d="M12 26c0-8 8-13 20-13s20 5 20 13v6H12z" fill="#3d6650"/>
+    <path d="M15 31c2-10 32-10 34 0" ${ST}/>
+    <rect x="19" y="38" width="26" height="15" rx="4" fill="#3d6650"/>
+    <rect x="22" y="41" width="20" height="9" rx="2" ${ST}/>
+    <rect x="29" y="28" width="6" height="7" rx="1.5" fill="${Y}"/>
+    <path d="M12 36H8v12a4 4 0 0 0 4 4M52 36h4v12a4 4 0 0 1-4 4" fill="none" stroke="${R}" stroke-width="3" stroke-linecap="round"/>`,
 };
 
 export function giftArt(id) {

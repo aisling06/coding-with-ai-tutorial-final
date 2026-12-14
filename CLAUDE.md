@@ -35,7 +35,8 @@ The repo used to hold Character Closet and Style Finder; both were removed (Dec 
   Watercolor = ricrac frame + `#pc-wc` filter; Ink & wash = dotted double frame + `#pc-ink` filter
   (filters live in index.html). Keep scenes detailed and storybook-like, not single-object icons.
 - New gift, card scene or house style: add it to `src/catalog.js` AND draw it (`src/art.js` or `src/cards.js`)
-  (`tests/catalog.test.js` fails if a picture is missing). Keep the gift count a multiple of 4.
+  (`tests/catalog.test.js` fails if a picture is missing). Every gift has a `vibe` (see `GIFT_VIBES`); keep each vibe's gift count a multiple of 4.
+  Never rename or remove an old gift id: gifts already hidden in houses point to it.
 - House styles only change the roof (`roofArt(shape)`, shared viewBox) and the wall look (`.shape-<id>` in
   styles.css: `--face` wall color, `--gnome-x/-y` where the gnome sits). The 25-slot grid is the same for all.
 

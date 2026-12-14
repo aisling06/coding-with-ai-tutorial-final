@@ -4,7 +4,7 @@ A little Christmas advent house your friends fill for you. The app is in English
 
 1. **Build a house.** Give it a name, a style and a color. It has 25 slots, one for each day from Dec 1 to Dec 25, and a countdown to Christmas.
 2. **Send the link.** Friends open it on their phone. No app to install.
-3. **Friends hide a gift.** Each friend picks a slot, chooses a card for the door (9 painted scenes, watercolor or ink & wash, 4 frame colors), picks a gift from the shelf (20 gifts), and writes a letter. They can sign it or stay anonymous, and can attach a photo.
+3. **Friends hide a gift.** Each friend picks a slot, chooses a card for the door (9 painted scenes, watercolor or ink & wash, 4 frame colors), picks a gift from the shelf (48 gifts on 6 "vibe" shelves: Soft & Cozy, Sweet & Cute, On the Go, Dreamy & Artsy, Little Luxuries, Snow Adventurer), and writes a letter. They can sign it or stay anonymous, and can attach a photo.
 4. **Wait.** Until Christmas you only see the covers. Nobody can read the letters, you included.
 5. **Christmas.** On Dec 25 the box seals (no more gifts) and you open the slots one by one: each opens like a little door and shows the gift and the letter.
 6. **Easter eggs.** A gnome climbs onto the roof once 5 gifts are in. A cat sits on the doorstep on Christmas. When every gift is open, Santa leaves you a ticket to "The Christmas Finale", a page that sums up your year.

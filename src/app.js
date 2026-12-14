@@ -1,7 +1,7 @@
 // The app: screens, the gift flow, opening gifts and the easter eggs.
 // Pages are picked by the URL hash:  #/  (home)   #/h/<id>  (a house)   #/h/<id>/finale
 import {
-  THEMES, SHAPES, COVER_COLORS, COVER_STYLES, MOTIFS, GIFTS, DEFAULT_THEME, DEFAULT_SHAPE, findById,
+  THEMES, SHAPES, COVER_COLORS, COVER_STYLES, MOTIFS, GIFTS, GIFT_VIBES, giftsForVibe, DEFAULT_THEME, DEFAULT_SHAPE, findById,
 } from './catalog.js';
 import { countdown, waitText, isUnlocked, formatShortDate, formatLongDate, SLOT_COUNT } from './calendar.js';
 import { PAGES, freeSlots, validateGift, signature, summarize, possessive, MAX_LETTER, MAX_NAME } from './house.js';
@@ -286,7 +286,7 @@ function renderHouse() {
 function startFlow(slot) {
   state.flow = {
     step: 1, slot, coverMotif: MOTIFS[0].id, coverStyle: 'color', coverColor: 'red',
-    filter: 'all', giftId: null, letter: '', fromName: '', anonymous: false, photo: '',
+    filter: 'all', vibe: GIFT_VIBES[0].id, giftId: null, letter: '', fromName: '', anonymous: false, photo: '',
   };
   renderFlow();
 }
@@ -333,8 +333,13 @@ function renderFlow() {
   } else if (f.step === 2) {
     openSheet(`
       ${flowHeader(`What would you like to give ${owner}?`)}
+      <p class="vibe-q">What's ${owner}'s vibe?</p>
+      <div class="vibes">
+        ${GIFT_VIBES.map((v) => `<button class="${v.id === f.vibe ? 'on' : ''}" data-action="gift-vibe" data-id="${v.id}">${v.name}</button>`).join('')}
+      </div>
+      <p class="caption">${esc(findById(GIFT_VIBES, f.vibe).blurb)}</p>
       <div class="shelf">
-        ${GIFTS.map((g) => `
+        ${giftsForVibe(f.vibe).map((g) => `
           <button class="shelf-item ${g.id === f.giftId ? 'on' : ''}" data-action="gift-pick" data-id="${g.id}">
             ${giftArt(g.id)}<span>${g.name}</span>
           </button>`).join('')}
@@ -639,6 +644,7 @@ document.addEventListener('click', async (e) => {
     if (a === 'cover-color') { f.coverColor = el.dataset.id; return renderFlow(); }
     if (a === 'cover-filter') { f.filter = el.dataset.id; return renderFlow(); }
     if (a === 'cover-pick') { f.coverMotif = el.dataset.motif; f.coverStyle = el.dataset.style; return renderFlow(); }
+    if (a === 'gift-vibe') { f.vibe = el.dataset.id; return renderFlow(); }
     if (a === 'gift-pick') { f.giftId = el.dataset.id; return renderFlow(); }
     if (a === 'flow-back') { f.step -= 1; return renderFlow(); }
     if (a === 'flow-next') { f.step += 1; return renderFlow(); }

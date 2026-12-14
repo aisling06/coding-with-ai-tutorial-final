@@ -49,28 +49,78 @@ export const MOTIFS = [
   { id: 'sled', name: 'Gift Sled' },
 ];
 
-export const GIFTS = [
-  { id: 'candle', name: 'Scented Candle' },
-  { id: 'socks', name: 'Wool Socks' },
-  { id: 'record', name: 'Record Player' },
-  { id: 'snowglobe', name: 'Snow Globe' },
-  { id: 'blanket', name: 'Plaid Blanket' },
-  { id: 'cocoa', name: 'Hot Cocoa' },
-  { id: 'camera', name: 'Instant Camera' },
-  { id: 'sweater', name: 'Holiday Sweater' },
-  { id: 'beanie', name: 'Beanie' },
-  { id: 'wallet', name: 'Little Wallet' },
-  { id: 'radio', name: 'Vintage Radio' },
-  { id: 'perfume', name: 'Perfume' },
-  { id: 'bear', name: 'Teddy Bear' },
-  { id: 'champagne', name: 'Champagne' },
-  { id: 'boots', name: 'Snow Boots' },
-  { id: 'scarf', name: 'Red Scarf' },
-  { id: 'headphones', name: 'Headphones' },
-  { id: 'chocolate', name: 'Chocolates' },
-  { id: 'book', name: 'A Good Book' },
-  { id: 'flowers', name: 'Flowers' },
+// Gifts are grouped by the friend's "vibe" so it's easier to pick something that fits them.
+// Each vibe has 8 gifts (two full shelf rows). Old gift ids never change, so gifts already hidden still show.
+export const GIFT_VIBES = [
+  { id: 'cozy', name: 'Soft & Cozy', blurb: 'For the gentle homebody who loves blankets and candlelight' },
+  { id: 'cute', name: 'Sweet & Cute', blurb: 'For the one who collects plushies and little charms' },
+  { id: 'commuter', name: 'On the Go', blurb: 'For the busy one with a train to catch and a coffee in hand' },
+  { id: 'artsy', name: 'Dreamy & Artsy', blurb: 'For the daydreamer who sketches, reads and plays records' },
+  { id: 'luxe', name: 'Little Luxuries', blurb: 'For the elegant one who deserves a treat' },
+  { id: 'outdoorsy', name: 'Snow Adventurer', blurb: 'For the one who can\'t wait to get outside in the snow' },
 ];
+
+export const GIFTS = [
+  // Soft & Cozy
+  { id: 'candle', name: 'Scented Candle', vibe: 'cozy' },
+  { id: 'socks', name: 'Wool Socks', vibe: 'cozy' },
+  { id: 'blanket', name: 'Plaid Blanket', vibe: 'cozy' },
+  { id: 'cocoa', name: 'Hot Cocoa', vibe: 'cozy' },
+  { id: 'beanie', name: 'Knit Beanie', vibe: 'cozy' },
+  { id: 'scarf', name: 'Red Scarf', vibe: 'cozy' },
+  { id: 'teaset', name: 'Teapot & Tea', vibe: 'cozy' },
+  { id: 'slippers', name: 'Fluffy Slippers', vibe: 'cozy' },
+  // Sweet & Cute
+  { id: 'bear', name: 'Teddy Bear', vibe: 'cute' },
+  { id: 'bunny', name: 'Bunny Plush', vibe: 'cute' },
+  { id: 'snowglobe', name: 'Snow Globe', vibe: 'cute' },
+  { id: 'catmug', name: 'Kitty Mug', vibe: 'cute' },
+  { id: 'bow', name: 'Hair Bows', vibe: 'cute' },
+  { id: 'charm', name: 'Bag Charm', vibe: 'cute' },
+  { id: 'stickers', name: 'Sticker Sheet', vibe: 'cute' },
+  { id: 'macarons', name: 'Macarons', vibe: 'cute' },
+  // On the Go
+  { id: 'wallet', name: 'Little Wallet', vibe: 'commuter' },
+  { id: 'briefcase', name: 'Leather Bag', vibe: 'commuter' },
+  { id: 'thermos', name: 'Travel Mug', vibe: 'commuter' },
+  { id: 'headphones', name: 'Headphones', vibe: 'commuter' },
+  { id: 'planner', name: 'Planner', vibe: 'commuter' },
+  { id: 'umbrella', name: 'Umbrella', vibe: 'commuter' },
+  { id: 'watch', name: 'Wristwatch', vibe: 'commuter' },
+  { id: 'powerbank', name: 'Power Bank', vibe: 'commuter' },
+  // Dreamy & Artsy
+  { id: 'record', name: 'Record Player', vibe: 'artsy' },
+  { id: 'camera', name: 'Instant Camera', vibe: 'artsy' },
+  { id: 'book', name: 'A Good Book', vibe: 'artsy' },
+  { id: 'radio', name: 'Vintage Radio', vibe: 'artsy' },
+  { id: 'sketchbook', name: 'Sketchbook', vibe: 'artsy' },
+  { id: 'paints', name: 'Watercolor Set', vibe: 'artsy' },
+  { id: 'pen', name: 'Fountain Pen', vibe: 'artsy' },
+  { id: 'puzzle', name: 'Jigsaw Puzzle', vibe: 'artsy' },
+  // Little Luxuries
+  { id: 'perfume', name: 'Perfume', vibe: 'luxe' },
+  { id: 'champagne', name: 'Champagne', vibe: 'luxe' },
+  { id: 'flowers', name: 'Flowers', vibe: 'luxe' },
+  { id: 'chocolate', name: 'Chocolates', vibe: 'luxe' },
+  { id: 'earrings', name: 'Pearl Earrings', vibe: 'luxe' },
+  { id: 'lipstick', name: 'Lipstick', vibe: 'luxe' },
+  { id: 'ring', name: 'Ring Box', vibe: 'luxe' },
+  { id: 'handcream', name: 'Hand Cream', vibe: 'luxe' },
+  // Snow Adventurer
+  { id: 'boots', name: 'Snow Boots', vibe: 'outdoorsy' },
+  { id: 'sweater', name: 'Holiday Sweater', vibe: 'outdoorsy' },
+  { id: 'mittens', name: 'Mittens', vibe: 'outdoorsy' },
+  { id: 'skates', name: 'Ice Skates', vibe: 'outdoorsy' },
+  { id: 'skis', name: 'Skis', vibe: 'outdoorsy' },
+  { id: 'lantern', name: 'Camp Lantern', vibe: 'outdoorsy' },
+  { id: 'compass', name: 'Compass', vibe: 'outdoorsy' },
+  { id: 'backpack', name: 'Backpack', vibe: 'outdoorsy' },
+];
+
+// The gifts on one vibe's shelf.
+export function giftsForVibe(vibeId) {
+  return GIFTS.filter((g) => g.vibe === vibeId);
+}
 
 export const DEFAULT_THEME = 'pine';
 export const DEFAULT_SHAPE = 'cottage';
