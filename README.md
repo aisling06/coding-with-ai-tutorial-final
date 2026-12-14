@@ -16,7 +16,7 @@ Other features: 4 house styles (Cottage, Castle, Gingerbread House, Log Cabin) a
 Node.js isn't needed to run the app. From this folder:
 
 ```bash
-python3 -m http.server 8000
+python3 serve.py
 ```
 
 Then open http://localhost:8000. To see it the way a phone does, open the browser's device toolbar (Chrome: ⌥⌘I, then the phone icon).
@@ -26,7 +26,8 @@ Then open http://localhost:8000. To see it the way a phone does, open the browse
 1. Build a house.
 2. Open **Demo**, top right → **View as a friend**. Tap an empty door and send yourself a gift.
 3. **Demo** → **Back to owner view** → **Let "friends" fill 24 doors**.
-4. **Demo** → **Pretend it's December 25**. Tap covers to open them. Open them all to get Santa's ticket.
+4. **Demo** → **Pretend it's December 25**. Tap covers to open them. Open them all to get Santa's ticket,
+   or skip ahead with **Demo** → **Open every door (skip to the finale)**.
 5. **Demo** → **Back to the real date** when you're done.
 
 The fake date only works in local mode. Online, the server checks the real date.

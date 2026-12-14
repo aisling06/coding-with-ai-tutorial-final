@@ -551,6 +551,7 @@ function showDemo() {
   const fake = demoDate();
   const h = state.house;
   const canSeed = h && !unlocked() && store.mode === 'local';
+  const canOpenAll = h && isOwner() && unlocked() && state.covers.some((c) => !c.opened);
   openSheet(`
     <div class="flow-head"><h2>Demo controls</h2><button class="x" data-action="close-sheet" aria-label="Close">×</button></div>
     <p class="fine">Backend: <b>${store.mode === 'local' ? 'Local (this browser)' : 'Supabase (online)'}</b> · Now: <b>${now().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}</b>${fake ? ' (pretend)' : ''}</p>
@@ -561,6 +562,7 @@ function showDemo() {
         ${fake ? '<button class="btn ghost" data-action="demo-real">Back to the real date</button>' : ''}` : '<p class="fine">Online, the server uses the real date to decide when gifts open.</p>'}
       ${h && state.token ? `<button class="btn ghost" data-action="${asFriend() ? 'as-owner' : 'as-friend'}">${asFriend() ? 'Back to owner view' : 'View as a friend'}</button>` : ''}
       ${canSeed ? '<button class="btn ghost" data-action="demo-seed">Let "friends" fill 24 doors</button>' : ''}
+      ${canOpenAll ? '<button class="btn ghost" data-action="demo-open-all">Open every door (skip to the finale)</button>' : ''}
       ${store.mode === 'local' ? '<button class="btn danger" data-action="demo-reset">Delete every house on this device</button>' : ''}
     </div>`);
 }
@@ -676,6 +678,16 @@ document.addEventListener('click', async (e) => {
   if (a === 'demo-real') { setDemoDate(null); return route(); }
   if (a === 'demo-seed') {
     try { await seedDemo(); toast('Your friends stopped by!'); } catch (err) { toast(err.message); }
+    return route();
+  }
+  if (a === 'demo-open-all') {
+    // Opens every door at once so the demo can jump to Santa's ticket. Goes through the same
+    // store.markOpened as tapping a door, so the Christmas and owner checks still apply.
+    try {
+      for (const c of state.covers.filter((x) => !x.opened)) await store.markOpened(state.house.id, state.token, c.slot);
+      sessionStorage.removeItem(`pinecone:ticketShown:${state.house.id}`);
+    } catch (err) { toast(err.message); }
+    closeSheet();
     return route();
   }
   if (a === 'demo-reset') {

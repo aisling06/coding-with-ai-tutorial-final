@@ -11,7 +11,7 @@ The repo used to hold Character Closet and Style Finder; both were removed (Dec 
 
 ## My setup
 - macOS, VS Code. **Node.js is not installed by default**: don't assume `npm` works.
-  Run the app with `python3 -m http.server 8000` (open http://localhost:8000).
+  Run the app with `python3 serve.py` (open http://localhost:8000). It is `http.server` with caching turned off, so a refresh always shows new code.
   Tests: `npm test` needs Node; without it, open http://localhost:8000/tests/browser.html.
 - I commit and push myself. Don't commit for me; tell me when a change is ready to commit.
 
