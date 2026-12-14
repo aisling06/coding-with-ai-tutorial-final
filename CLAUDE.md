@@ -50,9 +50,14 @@ The repo used to hold Character Closet and Style Finder; both were removed (Dec 
 - Rule changes must be made in both places: the JS backend and the SQL function in `supabase/schema.sql`.
 - Photos are compressed in the browser (`src/photo.js`) to under ~300 KB before saving.
 
+## Online vs demo mode
+- `src/config.js` holds the Supabase URL + publishable key, so the app is online by default (also on localhost).
+- `?demo` in the address switches to local demo mode (localStorage, pretend dates). Use it for class demos.
+- Deployed with GitHub Pages from the repo root (`.nojekyll`).
+
 ## localStorage keys
 - `pinecone:db`: local-mode database `{ houses, gifts }`. If its shape changes, old local houses may break; mention it.
   Houses saved before styles existed have no `shape` and show as cottages.
   Covers saved with the old pattern/color ids (holly, star, cream, mustard…) show as the wreath card in Berry.
-- `pinecone:keys`: `{ houseId: ownerToken }`.
+- `pinecone:keys`: `{ houseId: ownerToken }` for online houses; `pinecone:demoKeys`: the same for demo-mode houses.
 - `pinecone:demoDate`: the demo panel's pretend date (local mode only).

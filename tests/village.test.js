@@ -21,3 +21,13 @@ test('the warm note greets the owner and counts the gifts', () => {
   assert.match(villageMessage('Mia', 1).lines[1], /1 ornament is/);
   assert.ok(!/\b0\b/.test(villageMessage('Mia', 0).lines.join(' ')), 'no "0 ornaments" line');
 });
+
+test('the music box plays Silent Night in whole 6/8 bars, with one bass note per bar', async () => {
+  const { SILENT_NIGHT, SILENT_NIGHT_BASS, noteFreq } = await import('../src/music.js');
+  const eighths = SILENT_NIGHT.reduce((n, [, len]) => n + len, 0);
+  assert.equal(eighths % 6, 0);
+  assert.equal(SILENT_NIGHT_BASS.length, eighths / 6);
+  assert.ok(Math.abs(noteFreq('A4') - 440) < 1e-9);
+  assert.ok(Math.abs(noteFreq('C4') - 261.63) < 0.01);
+  assert.ok(Math.abs(noteFreq('A3') - 220) < 1e-9);
+});

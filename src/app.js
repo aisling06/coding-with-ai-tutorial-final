@@ -10,7 +10,8 @@ import { coverCard } from './cards.js';
 import { store, ownerToken, saveOwnerToken, myHouseIds, forgetOwnerToken } from './store/index.js';
 import { now, demoDate, pretendItIs, setDemoDate } from './clock.js';
 import { compressPhoto } from './photo.js';
-import { openVillage } from './village.js';
+import { openVillage, musicLabel } from './village.js';
+import { music } from './music.js';
 
 const app = document.getElementById('app');
 const sheet = document.getElementById('sheet');
@@ -94,6 +95,7 @@ function shapePicker(selected, asButtons = false) {
 // ---------- routing ----------
 async function route() {
   closeSheet();
+  if (!location.hash.endsWith('/finale')) music.stop();
   document.querySelector('.village')?.remove();
   document.body.style.overflow = '';
   const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
@@ -171,7 +173,7 @@ async function renderHome() {
         </fieldset>
         <button class="btn primary" type="submit">Build it and start collecting →</button>
       </form>
-      ${store.mode === 'local' ? `<p class="fine">Local mode: houses live in this browser only. To let friends open your link on their own phones, connect Supabase (see the README).</p>` : ''}
+      ${store.mode === 'local' ? `<p class="fine">Demo mode: houses live in this browser only. Open the page without <b>?demo</b> to make a house friends can open anywhere.</p>` : ''}
     </main>`;
 }
 
@@ -364,7 +366,7 @@ function renderFlow() {
         </div>
         <label class="check"><input type="checkbox" name="anonymous" ${f.anonymous ? 'checked' : ''}> Send anonymously and let them guess</label>
         <label class="polaroid ${f.photo ? 'has' : ''}">
-          ${f.photo ? `<img src="${f.photo}" alt="Your attached photo">` : '<span>＋ Add a photo</span>'}
+          ${f.photo ? `<img src="${esc(f.photo)}" alt="Your attached photo">` : '<span>＋ Add a photo</span>'}
           <input type="file" name="photo" accept="image/*" hidden>
         </label>
         ${f.photo ? '<button class="link small" data-action="photo-remove">Remove photo</button>' : ''}
@@ -438,7 +440,7 @@ function showGift(g) {
         <p class="dear">Dear ${esc(state.house.ownerName)},</p>
         <p class="body">${esc(g.letter).replace(/\n/g, '<br>')}</p>
         <p class="sign"><span>Love,</span> ${esc(signature(g))}</p>
-        ${g.photo ? `<div class="polaroid has static"><img src="${g.photo}" alt="A photo your friend tucked in"></div>` : ''}
+        ${g.photo ? `<div class="polaroid has static"><img src="${esc(g.photo)}" alt="A photo your friend tucked in"></div>` : ''}
       </div>
       <button class="btn primary" data-action="close-sheet">Keep it ♥</button>
     </div>`, 'reveal-sheet');
@@ -455,7 +457,7 @@ function showShare() {
       ${navigator.share ? '<button class="btn ghost" data-action="native-share">Share…</button>' : ''}
       <button class="btn primary" data-action="copy-link">Copy link</button>
     </div>
-    ${store.mode === 'local' ? '<p class="fine">Local mode: this link only works on this device, in this browser. To try the friend side, tap Demo → View as a friend.</p>' : ''}`);
+    ${store.mode === 'local' ? '<p class="fine">Demo mode: this link only works on this device, in this browser. To try the friend side, tap Demo → View as a friend.</p>' : ''}`);
 }
 
 function showCustomize() {
@@ -546,6 +548,7 @@ function renderFinale() {
       ${s.names.length ? `<div class="names">${s.names.map((n) => `<span>${esc(n)}</span>`).join('')}${s.secret ? `<span>Secret friend ×${s.secret}</span>` : ''}</div>` : ''}
       <div class="collage">${state.gifts.map((g) => `<span>${giftArt(g.giftId)}</span>`).join('')}</div>
       <button class="link" data-action="village">✦ Visit the Christmas village again</button>
+      <button class="music-btn" data-action="music" data-music>${musicLabel(music.playing)}</button>
       <a class="btn primary" href="#/h/${esc(h.id)}">Back to my house</a>
     </main>`;
   showVillage();
@@ -555,7 +558,7 @@ function renderFinale() {
 function showVillage() {
   if (document.querySelector('.village')) return;
   window.scrollTo(0, 0);
-  openVillage({ name: state.house.ownerName, gifts: state.gifts.length, esc });
+  openVillage({ name: state.house.ownerName, gifts: state.gifts.length, esc, music });
 }
 
 // ---------- demo panel ----------
@@ -566,7 +569,7 @@ function showDemo() {
   const canOpenAll = h && isOwner() && unlocked() && state.covers.some((c) => !c.opened);
   openSheet(`
     <div class="flow-head"><h2>Demo controls</h2><button class="x" data-action="close-sheet" aria-label="Close">×</button></div>
-    <p class="fine">Backend: <b>${store.mode === 'local' ? 'Local (this browser)' : 'Supabase (online)'}</b> · Now: <b>${now().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}</b>${fake ? ' (pretend)' : ''}</p>
+    <p class="fine">Backend: <b>${store.mode === 'local' ? 'Demo mode (this browser)' : 'Online'}</b> · Now: <b>${now().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}</b>${fake ? ' (pretend)' : ''}</p>
     <div class="demo-list">
       ${store.mode === 'local' ? `
         <button class="btn ghost" data-action="demo-christmas">Pretend it's December 25</button>
@@ -630,6 +633,7 @@ document.addEventListener('click', async (e) => {
   if (a === 'customize') return showCustomize();
   if (a === 'ticket') return showTicket();
   if (a === 'village') return showVillage();
+  if (a === 'music') return music.toggle();
   if (a === 'gnome') return say(gnomeLine(), 'from-roof');
   if (a === 'cat') return say('Meow~ I kept your gifts safe', 'from-door');
 
@@ -788,4 +792,9 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
 }
 
 window.addEventListener('hashchange', route);
+// Keep every music button's label in step with the music.
+music.onChange((on) => document.querySelectorAll('[data-music]').forEach((b) => {
+  b.textContent = musicLabel(on);
+  b.classList.toggle('on', on);
+}));
 route();

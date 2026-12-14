@@ -242,8 +242,11 @@ function landSvg() {
     </svg>`;
 }
 
+// The text on the music buttons (the app updates every [data-music] button when music starts or stops).
+export const musicLabel = (on) => (on ? '♪ Music on' : '♪ Music off');
+
 // Opens the village on top of the page. Calls onClose after it fades away.
-export function openVillage({ name, gifts, esc, onClose }) {
+export function openVillage({ name, gifts, esc, music, onClose }) {
   const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   const msg = villageMessage(name, gifts);
   const el = document.createElement('div');
@@ -255,6 +258,7 @@ export function openVillage({ name, gifts, esc, onClose }) {
     ${landSvg()}
     <canvas class="village-sky" aria-hidden="true"></canvas>
     <button class="village-skip" data-village="close">Skip</button>
+    ${music ? `<button class="music-btn village-music" data-village="music" data-music>${musicLabel(music.playing)}</button>` : ''}
     <div class="village-words" style="--n:${msg.lines.length}">
       <p class="village-title">${esc(msg.title)}</p>
       <div class="village-note">${msg.lines.map((l, i) => `<p style="--d:${i}">${esc(l)}</p>`).join('')}</div>
@@ -264,8 +268,15 @@ export function openVillage({ name, gifts, esc, onClose }) {
   document.body.style.overflow = 'hidden';
   const stop = startCanvas(el.querySelector('canvas'), gifts, still);
 
+  // Music starts with the village. If the browser wants a tap first, the first tap anywhere starts it.
+  if (music && !music.userOff) music.play();
+  el.addEventListener('pointerdown', (e) => {
+    if (music && !music.playing && !music.userOff && !e.target.closest('[data-village="music"]')) music.play();
+  });
+
   let closing = false;
   el.addEventListener('click', (e) => {
+    if (music && e.target.closest('[data-village="music"]')) { music.toggle(); return; }
     if (!e.target.closest('[data-village="close"]') || closing) return;
     closing = true;
     el.classList.add('leaving');

@@ -3,3 +3,6 @@ config.local.js
 
 .DS_Store
 node_modules/
+
+# Finale music you add yourself (often copyrighted): stays on your computer, never in the repo
+assets/finale-music.*

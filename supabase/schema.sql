@@ -58,10 +58,17 @@ language sql stable security definer set search_path = public as $$
   select exists (select 1 from houses where id = h and token_hash = pc_hash(token));
 $$;
 
+-- Ids (theme, shape, cards, gifts) are short lowercase words, the same as in src/catalog.js.
+create or replace function pc_id_ok(v text) returns boolean language sql immutable as $$
+  select v ~ '^[a-z0-9]{1,24}$';
+$$;
+
 drop function if exists create_house(text, text, text, int, text);
 create or replace function create_house(p_id text, p_owner_name text, p_theme text, p_shape text, p_year int, p_token text)
 returns json language plpgsql security definer set search_path = public as $$
 begin
+  if p_id !~ '^[a-z0-9]{6,16}$' or char_length(coalesce(p_token, '')) < 16 then raise exception 'Something went wrong. Please try again'; end if;
+  if not pc_id_ok(p_theme) or not pc_id_ok(p_shape) then raise exception 'Pick a color and a style'; end if;
   insert into houses (id, owner_name, theme, shape, year, token_hash)
   values (p_id, trim(p_owner_name), p_theme, p_shape, p_year, pc_hash(p_token));
   return get_house(p_id);
@@ -79,6 +86,9 @@ create or replace function update_house(p_id text, p_token text, p_theme text, p
 returns json language plpgsql security definer set search_path = public as $$
 begin
   if not pc_owner_ok(p_id, p_token) then raise exception 'Only the owner of this house can do that'; end if;
+  if (p_theme is not null and not pc_id_ok(p_theme)) or (p_shape is not null and not pc_id_ok(p_shape)) then
+    raise exception 'Pick a color and a style';
+  end if;
   update houses set theme = coalesce(p_theme, theme), shape = coalesce(p_shape, shape), ticket_kept = coalesce(p_ticket_kept, ticket_kept)
   where id = p_id;
   return get_house(p_id);
@@ -100,6 +110,14 @@ begin
   select year into y from houses where id = p_house_id;
   if y is null then raise exception 'Can''t find this house'; end if;
   if pc_unlocked(y) then raise exception 'It''s Christmas: this house is sealed'; end if;
+  -- the same checks as validateGift in src/house.js
+  if not (pc_id_ok(p_cover_motif) and pc_id_ok(p_cover_style) and pc_id_ok(p_cover_color) and pc_id_ok(p_gift_id)) then
+    raise exception 'Pick a card and a gift';
+  end if;
+  if char_length(coalesce(p_from_name, '')) > 20 then raise exception 'Names can be up to 20 characters'; end if;
+  if coalesce(p_photo, '') <> '' and p_photo !~ '^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$' then
+    raise exception 'That photo is too big. Try another one';
+  end if;
   insert into gifts (house_id, slot, cover_motif, cover_style, cover_color, gift_id, letter,
                      from_name, anonymous, photo)
   values (p_house_id, p_slot, p_cover_motif, p_cover_style, p_cover_color, p_gift_id, trim(p_letter),
@@ -136,5 +154,6 @@ end $$;
 
 -- Only these functions are callable from the browser.
 revoke all on function pc_owner_ok(text, text) from public, anon;
+revoke all on function pc_hash(text) from public, anon;
 grant execute on function create_house, get_house, update_house, list_covers, add_gift,
   open_gifts, mark_opened to anon;

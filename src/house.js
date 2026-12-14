@@ -5,6 +5,8 @@ import { GIFTS, MOTIFS, COVER_COLORS, COVER_STYLES, THEMES, SHAPES, findById } f
 export const MAX_NAME = 20;
 export const MAX_LETTER = 500;
 export const MAX_PHOTO_CHARS = 400_000; // a compressed photo as a data URL, about 300 KB
+// The only photo text we accept. The server checks the same pattern (supabase/schema.sql, add_gift).
+export const PHOTO_PATTERN = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 
 // The house shows 25 slots on two pages, like the two halves of December.
 export const PAGES = [
@@ -50,7 +52,7 @@ export function validateGift(gift, covers = []) {
   if (!letter) errors.push('Write a few words in your letter');
   if (letter.length > MAX_LETTER) errors.push(`Letters can be up to ${MAX_LETTER} characters`);
   if (!gift.anonymous && !cleanName(gift.fromName)) errors.push('Sign your name, or send it anonymously');
-  if (gift.photo && (!String(gift.photo).startsWith('data:image/') || gift.photo.length > MAX_PHOTO_CHARS)) {
+  if (gift.photo && (!PHOTO_PATTERN.test(String(gift.photo)) || gift.photo.length > MAX_PHOTO_CHARS)) {
     errors.push('That photo is too big. Try another one');
   }
   return errors;

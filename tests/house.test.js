@@ -43,6 +43,12 @@ test('photos must be image data URLs', () => {
   assert.deepEqual(validateGift({ ...good, photo: 'data:image/jpeg;base64,AAAA' }), []);
 });
 
+test('a photo cannot sneak code into the page', () => {
+  assert.ok(validateGift({ ...good, photo: 'data:image/x" onerror="alert(1)' }).length > 0);
+  assert.ok(validateGift({ ...good, photo: 'data:image/svg+xml;base64,AAAA' }).length > 0);
+  assert.ok(validateGift({ ...good, photo: 'data:image/png;base64,AA AA' }).length > 0);
+});
+
 test('a house needs a name, a known color and a known style', () => {
   assert.deepEqual(validateHouse({ ownerName: 'Mia', theme: 'pine', shape: 'castle' }), []);
   assert.equal(validateHouse({ ownerName: ' ', theme: 'neon', shape: 'igloo' }).length, 3);

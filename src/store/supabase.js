@@ -12,7 +12,9 @@ export function createSupabaseStore({ url, anonKey, now = () => new Date() }) {
       method: 'POST',
       headers: {
         apikey: anonKey,
-        Authorization: `Bearer ${anonKey}`,
+        // Older "anon" keys are JWTs (start with eyJ) and also go in Authorization.
+        // Newer "sb_publishable_…" keys must only go in apikey.
+        ...(anonKey.startsWith('eyJ') ? { Authorization: `Bearer ${anonKey}` } : {}),
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(args),
